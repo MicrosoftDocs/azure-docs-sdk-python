@@ -78,7 +78,7 @@ constructor:
 
       uploaded with only one http PUT request. If the blob size is larger than max_single_put_size,
 
-      the blob will be uploaded in chunks. Defaults to 64*1024*1024, or 64MB.'
+      the blob will be uploaded in chunks. Defaults to 4*1024*1024, or 4MB.'
     types:
     - <xref:int>
   - name: min_large_block_upload_threshold
@@ -100,7 +100,7 @@ constructor:
     description: 'The maximum size for a blob to be downloaded in a single call,
 
       the exceeded part will be downloaded in chunks (could be parallel). Defaults
-      to 32*1024*1024, or 32MB.'
+      to 4*1024*1024, or 4MB.'
     types:
     - <xref:int>
   - name: max_chunk_get_size
@@ -119,12 +119,39 @@ constructor:
       [https://storage.azure.com/](https://storage.azure.com/) (default) or [https:/](https:/)/<account>.blob.core.windows.net.'
     types:
     - <xref:str>
+  - name: use_session
+    description: 'Whether to authenticate eligible requests with a short-lived,
+
+      per-container session credential instead of the bearer token. Requires a TokenCredential.'
+    types:
+    - <xref:bool>
+  - name: session_provider
+    description: 'Creates, caches, and invalidates the session credentials used for
+
+      session-based authentication. Supply a shared instance to reuse the session
+      cache across
+
+      multiple clients; when omitted, one is created and scoped to this client. Only
+      has an
+
+      effect when *use_session* is True.'
+    types:
+    - <xref:azure.storage.blob.aio.SessionProvider>
+  - name: session_account_name
+    description: 'The storage account name used to sign session-authenticated
+
+      requests. If omitted, it is derived from the account URL. Required when using
+      a custom
+
+      endpoint, where the account name cannot be determined from the URL.'
+    types:
+    - <xref:str>
 examples:
 - "Creating the BlobServiceClient with account url and credential.<!--[!code-python[Main](les\\\
   blob_samples_authentication_async.py )]-->\n\n<!-- literal_block {\"ids\": [], \"\
   classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"\
   C:\\\\ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\
-  \\dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\\samples\\\\blob_samples_authentication_async.py\"\
+  \\dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\\samples\\\\blob_samples_authentication_async.py\"\
   , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"highlight_args\"\
   : {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\n   from azure.storage.blob.aio\
   \ import BlobServiceClient\n\n   blob_service_client = BlobServiceClient(account_url=self.url,\
@@ -132,7 +159,7 @@ examples:
   \ with Azure Identity credentials.<!--[!code-python[Main](les\\blob_samples_authentication_async.py\
   \ )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\"\
   : [], \"backrefs\": [], \"source\": \"C:\\\\ToolCache\\\\Python\\\\3.12.10\\\\x64\\\
-  \\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\
+  \\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\
   \\samples\\\\blob_samples_authentication_async.py\", \"xml:space\": \"preserve\"\
   , \"force\": false, \"language\": \"python\", \"highlight_args\": {\"linenostart\"\
   : 1}, \"linenos\": false} -->\n\n````python\n\n   # Get a credential for authentication\n\
@@ -221,7 +248,7 @@ methods:
   - "Creating a container in the blob service.<!--[!code-python[Main](les\\blob_samples_service_async.py\
     \ )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"\
     dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\ToolCache\\\\Python\\\\\
-    3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\
+    3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\
     \\samples\\\\blob_samples_service_async.py\", \"xml:space\": \"preserve\", \"\
     force\": false, \"language\": \"python\", \"highlight_args\": {\"linenostart\"\
     : 1}, \"linenos\": false} -->\n\n````python\n\n   try:\n       new_container =\
@@ -236,7 +263,26 @@ methods:
     The container and any blobs contained within it are later deleted during garbage
     collection.
 
-    If the container is not found, a ResourceNotFoundError will be raised.'
+    If the container is not found, a ResourceNotFoundError will be raised.
+
+
+    When a container is deleted, a container with the same name can''t be created
+
+    for at least 30 seconds.  The container might not be available for more than
+
+    30 seconds if the service is still processing the request.  While the container
+
+    is being deleted, attempts to create a container of the same name fail with
+
+    status code 409 (Conflict).  The service indicates that the container is being
+
+    deleted.  Operations on blobs within the container, including reads and writes,
+
+    may continue to succeed for up to 30 seconds after the delete request is
+
+    accepted.  After this period, all operations on the container and its blobs
+
+    fail with status code 404 (Not Found).'
   signature: 'async delete_container(container: ContainerProperties | str, lease:
     BlobLeaseClient | str | None = None, **kwargs: Any) -> None'
   parameters:
@@ -314,7 +360,7 @@ methods:
   - "Deleting a container in the blob service.<!--[!code-python[Main](les\\blob_samples_service_async.py\
     \ )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"\
     dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\ToolCache\\\\Python\\\\\
-    3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\
+    3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\
     \\samples\\\\blob_samples_service_async.py\", \"xml:space\": \"preserve\", \"\
     force\": false, \"language\": \"python\", \"highlight_args\": {\"linenostart\"\
     : 1}, \"linenos\": false} -->\n\n````python\n\n   # Delete container if it exists\n\
@@ -431,7 +477,7 @@ methods:
       be uploaded with only one http PUT request. If the blob size is larger than
       max_single_put_size,
 
-      the blob will be uploaded in chunks. Defaults to 64*1024*1024, or 64MB.'
+      the blob will be uploaded in chunks. Defaults to 4*1024*1024, or 4MB.'
     types:
     - <xref:int>
   - name: min_large_block_upload_threshold
@@ -453,7 +499,7 @@ methods:
     description: 'The maximum size for a blob to be downloaded in a single call,
 
       the exceeded part will be downloaded in chunks (could be parallel). Defaults
-      to 32*1024*1024, or 32MB.'
+      to 4*1024*1024, or 4MB.'
     types:
     - <xref:int>
   - name: max_chunk_get_size
@@ -481,7 +527,7 @@ methods:
     blob_samples_authentication.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\\samples\\\\blob_samples_authentication.py\"\
+    dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\\samples\\\\blob_samples_authentication.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   from azure.storage.blob import BlobServiceClient\n\n   blob_service_client\
@@ -505,7 +551,7 @@ methods:
     blob_samples_service_async.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\\samples\\\\blob_samples_service_async.py\"\
+    dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\\samples\\\\blob_samples_service_async.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   account_info = await blob_service_client.get_account_information()\n   print(\"\
@@ -562,7 +608,7 @@ methods:
     blob_samples_service_async.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\\samples\\\\blob_samples_service_async.py\"\
+    dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\\samples\\\\blob_samples_service_async.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   blob_client = blob_service_client.get_blob_client(container=\"containertestasync\"\
@@ -593,7 +639,7 @@ methods:
     blob_samples_service_async.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\\samples\\\\blob_samples_service_async.py\"\
+    dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\\samples\\\\blob_samples_service_async.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   # Get a client to interact with a specific container - though it may not\
@@ -633,7 +679,7 @@ methods:
     blob_samples_service_async.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\\samples\\\\blob_samples_service_async.py\"\
+    dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\\samples\\\\blob_samples_service_async.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   properties = await blob_service_client.get_service_properties()\n\n   ````\n"
@@ -692,7 +738,7 @@ methods:
   - "Getting service stats for the blob service.<!--[!code-python[Main](les\\blob_samples_service_async.py\
     \ )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"\
     dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\ToolCache\\\\Python\\\\\
-    3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\
+    3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\
     \\samples\\\\blob_samples_service_async.py\", \"xml:space\": \"preserve\", \"\
     force\": false, \"language\": \"python\", \"highlight_args\": {\"linenostart\"\
     : 1}, \"linenos\": false} -->\n\n````python\n\n   stats = await blob_service_client.get_service_stats()\n\
@@ -804,7 +850,7 @@ methods:
   - "Listing the containers in the blob service.<!--[!code-python[Main](les\\blob_samples_service_async.py\
     \ )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"\
     dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\ToolCache\\\\Python\\\\\
-    3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\
+    3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\
     \\samples\\\\blob_samples_service_async.py\", \"xml:space\": \"preserve\", \"\
     force\": false, \"language\": \"python\", \"highlight_args\": {\"linenostart\"\
     : 1}, \"linenos\": false} -->\n\n````python\n\n   # List all containers\n   all_containers\
@@ -902,7 +948,7 @@ methods:
     blob_samples_service_async.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\358\\\\azure_storage_blob-12.31.0b1\\\\samples\\\\blob_samples_service_async.py\"\
+    dist_temp\\\\363\\\\azure_storage_blob-12.32.0b1\\\\samples\\\\blob_samples_service_async.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   # Create service properties\n   from azure.storage.blob import BlobAnalyticsLogging,\

@@ -1,0 +1,134 @@
+### YamlMime:PythonClass
+uid: azure.ai.agentserver.a2a.FoundryTaskStore
+name: FoundryTaskStore
+fullName: azure.ai.agentserver.a2a.FoundryTaskStore
+module: azure.ai.agentserver.a2a
+summary: '> [!NOTE]
+
+  > This is an experimental class, and may change at any time.
+
+  >
+
+
+  Persist native A2A Tasks in one named Core state store.
+
+
+  Task snapshots are serialized losslessly as protobuf data. Hosted caller
+
+  isolation is enforced by Foundry storage using the brokered request context.
+
+  Available platform user, native user, and tenant scopes are layered into keys. A
+  hosted
+
+  request needs brokered context or a usable caller identity, and every
+
+  operation verifies that the backing store enables server-side isolation.
+
+
+  Locally, Core''s file-backed state-store implementation is used. Persisting
+
+  task records does not restart interrupted executors or create resilient tasks.'
+constructor:
+  syntax: 'FoundryTaskStore(name: str, *, credential: AsyncTokenCredential | None
+    = None, endpoint: FoundryStorageEndpoint | str | None = None, item_ttl_seconds:
+    int = 2592000)'
+  parameters:
+  - name: name
+    description: Stable store name, scoped to the owning agent.
+    isRequired: true
+    types:
+    - <xref:str>
+  keywordOnlyParameters:
+  - name: credential
+    description: Async credential; defaults to Core's managed credential.
+    defaultValue: None
+    types:
+    - <xref:azure.core.credentials_async.AsyncTokenCredential>
+    - <xref:None>
+  - name: endpoint
+    description: Foundry storage or project endpoint; defaults to the environment.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.core.storage.FoundryStorageEndpoint>
+    - <xref:str>
+    - <xref:None>
+  - name: item_ttl_seconds
+    description: Retention inherited by newly created store items.
+    defaultValue: '2592000'
+    types:
+    - <xref:int>
+methods:
+- uid: azure.ai.agentserver.a2a.FoundryTaskStore.aclose
+  name: aclose
+  summary: Close owned storage clients, without closing a supplied credential.
+  signature: async aclose() -> None
+- uid: azure.ai.agentserver.a2a.FoundryTaskStore.delete
+  name: delete
+  summary: Delete a caller-scoped Task without affecting other callers.
+  signature: 'async delete(task_id: str, context: ServerCallContext) -> None'
+  parameters:
+  - name: task_id
+    description: Native task identifier.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: context
+    description: Native caller context.
+    isRequired: true
+    types:
+    - <xref:a2a.server.context.ServerCallContext>
+- uid: azure.ai.agentserver.a2a.FoundryTaskStore.get
+  name: get
+  summary: Read a caller-scoped Task, or return `None` when absent.
+  signature: 'async get(task_id: str, context: ServerCallContext) -> Task | None'
+  parameters:
+  - name: task_id
+    description: Native task identifier.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: context
+    description: Native caller context.
+    isRequired: true
+    types:
+    - <xref:a2a.server.context.ServerCallContext>
+  return:
+    description: The stored Task, if present.
+    types:
+    - <xref:a2a.types.Task>
+    - <xref:None>
+- uid: azure.ai.agentserver.a2a.FoundryTaskStore.list
+  name: list
+  summary: List caller-scoped Tasks using the native SDK's filtering and paging.
+  signature: 'async list(params: ListTasksRequest, context: ServerCallContext) ->
+    ListTasksResponse'
+  parameters:
+  - name: params
+    description: Native task-list filters and pagination.
+    isRequired: true
+    types:
+    - <xref:a2a.types.ListTasksRequest>
+  - name: context
+    description: Native caller context.
+    isRequired: true
+    types:
+    - <xref:a2a.server.context.ServerCallContext>
+  return:
+    description: Native task-list response.
+    types:
+    - <xref:a2a.types.ListTasksResponse>
+- uid: azure.ai.agentserver.a2a.FoundryTaskStore.save
+  name: save
+  summary: Save a complete native Task snapshot for the current caller.
+  signature: 'async save(task: Task, context: ServerCallContext) -> None'
+  parameters:
+  - name: task
+    description: Task to create or replace.
+    isRequired: true
+    types:
+    - <xref:a2a.types.Task>
+  - name: context
+    description: Native caller context.
+    isRequired: true
+    types:
+    - <xref:a2a.server.context.ServerCallContext>

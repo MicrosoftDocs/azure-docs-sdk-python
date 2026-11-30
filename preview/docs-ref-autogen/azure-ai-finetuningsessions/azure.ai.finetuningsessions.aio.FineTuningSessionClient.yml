@@ -20,6 +20,33 @@ constructor:
     - <xref:azure.core.credentials_async.AsyncTokenCredential>
     - <xref:azure.core.credentials.AzureKeyCredential>
 methods:
+- uid: azure.ai.finetuningsessions.aio.FineTuningSessionClient.attach_session
+  name: attach_session
+  summary: 'Keep an existing session alive using this client''s background heartbeat.
+
+
+    Starts the existing 30-second, best-effort heartbeat without creating,
+
+    loading, polling, or validating the session. Repeated attachment on this
+
+    client is a no-op while the session''s heartbeat remains registered.
+
+    Client close/context exit stops heartbeats without unloading the session;
+
+    `close_session` and `delete_session` retain their existing behavior.'
+  signature: 'async attach_session(session_id: str) -> None'
+  parameters:
+  - name: session_id
+    description: 'Existing session ID, using the same canonical or legacy
+
+      ID forms as other session lifecycle methods.'
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: None.
+    types:
+    - <xref:None>
 - uid: azure.ai.finetuningsessions.aio.FineTuningSessionClient.close
   name: close
   summary: Drain all heartbeat tasks before closing the HTTP pipeline.
@@ -47,7 +74,7 @@ methods:
   signature: 'async create_session(*, base_model: str, lora_config: LoRAConfig, type:
     str = ''training'', from_checkpoint: FromCheckpoint | None = None, timeout_sec:
     float = 600.0, user_metadata: dict[str, Any] | None = None, training_type: str
-    | TrainingType | None = None) -> str'
+    | TrainingType | None = None, text_only: bool = False) -> str'
   keywordOnlyParameters:
   - name: base_model
     description: Name of the base model to load.
@@ -96,6 +123,13 @@ methods:
     - <xref:str>
     - <xref:azure.ai.finetuningsessions.models.TrainingType>
     - <xref:None>
+  - name: text_only
+    description: 'Opt in to immutable public text/function-tool mode.
+
+      Omission preserves token-native behavior.'
+    defaultValue: 'False'
+    types:
+    - <xref:bool>
   return:
     description: The `session_id` string (e.g. `"session_abc12345"`).
     types:
@@ -108,9 +142,9 @@ methods:
     -> str'
   keywordOnlyParameters:
   - name: checkpoint_path
-    description: 'Format: `"<source_session_id>/<checkpoint_name>"`
+    description: 'Source checkpoint reference in the form
 
-      or `"loom://<source_session_id>/weights/<checkpoint_name>"`.'
+      `"<source_session_id>/<checkpoint_name>"`.'
     types:
     - <xref:str>
   - name: base_model
@@ -249,9 +283,9 @@ methods:
     Automatically chunks large batches and submits chunks in parallel
 
     using `asyncio.gather`.'
-  signature: 'async forward_backward(session_id: str, batch: List[Datum], *, loss_fn:
-    str | LossFn = LossFn.CROSS_ENTROPY, loss_fn_config: LossFnConfig | None = None)
-    -> OperationResult'
+  signature: 'async forward_backward(session_id: str, batch: List[Datum] | None =
+    None, *, loss_fn: str | LossFn = LossFn.CROSS_ENTROPY, loss_fn_config: LossFnConfig
+    | None = None, text_only_input: TextOnlyTrainingInput | None = None) -> OperationResult'
   parameters:
   - name: session_id
     description: The session ID returned by `create_session`.
@@ -260,7 +294,7 @@ methods:
     - <xref:str>
   - name: batch
     description: List of Datum.
-    isRequired: true
+    defaultValue: None
     types:
     - <xref:list>[<xref:azure.ai.finetuningsessions.models.Datum>]
   keywordOnlyParameters:
@@ -275,6 +309,16 @@ methods:
     defaultValue: None
     types:
     - <xref:azure.ai.finetuningsessions.models.LossFnConfig>
+    - <xref:None>
+  - name: text_only_input
+    description: 'Reference samples and scalar advantages instead of
+
+      a token-native batch. Loss settings belong inside this object.
+
+      Reference training is never automatically re-POSTed.'
+    defaultValue: None
+    types:
+    - <xref:azure.ai.finetuningsessions.models.TextOnlyTrainingInput>
     - <xref:None>
   return:
     description: OperationResult.
@@ -294,10 +338,11 @@ methods:
     \ most that many HTTP chunks are\nregistered at once. Each wave completes before\
     \ the next is posted. This\nbounds the worker's pre-optimizer batch while preserving\
     \ one logical\nforward/backward operation and one subsequent optimizer step."
-  signature: 'async forward_backward_async(session_id: str, batch: List[Datum], *,
-    loss_fn: str | LossFn = LossFn.CROSS_ENTROPY, loss_fn_config: LossFnConfig | None
-    = None, poll_min_sec: float | None = None, poll_max_sec: float | None = None,
-    max_chunks_per_wave: int | None = None) -> Task[OperationResult]'
+  signature: 'async forward_backward_async(session_id: str, batch: List[Datum] | None
+    = None, *, loss_fn: str | LossFn = LossFn.CROSS_ENTROPY, loss_fn_config: LossFnConfig
+    | None = None, text_only_input: TextOnlyTrainingInput | None = None, poll_min_sec:
+    float | None = None, poll_max_sec: float | None = None, max_chunks_per_wave: int
+    | None = None) -> Task[OperationResult]'
   parameters:
   - name: session_id
     description: The session ID.
@@ -306,7 +351,7 @@ methods:
     - <xref:str>
   - name: batch
     description: List of Datum.
-    isRequired: true
+    defaultValue: None
     types:
     - <xref:list>[<xref:azure.ai.finetuningsessions.models.Datum>]
   keywordOnlyParameters:
@@ -321,6 +366,18 @@ methods:
     defaultValue: None
     types:
     - <xref:azure.ai.finetuningsessions.models.LossFnConfig>
+    - <xref:None>
+  - name: text_only_input
+    description: 'Reference samples instead of a token-native batch.
+
+      Whole reference entries are chunked by serialized size and count,
+
+      without automatic gradient replay. Multi-chunk calls complete before
+
+      returning; max_chunks_per_wave also bounds reference submissions.'
+    defaultValue: None
+    types:
+    - <xref:azure.ai.finetuningsessions.models.TextOnlyTrainingInput>
     - <xref:None>
   - name: poll_min_sec
     description: Optional minimum pending-result poll interval.
@@ -368,9 +425,9 @@ methods:
     guarantee that all forward_backward requests are registered on the
 
     server *before* a subsequent `optim_step_post`.'
-  signature: 'async forward_backward_post(session_id: str, batch: List[Datum], *,
-    loss_fn: str | LossFn = LossFn.CROSS_ENTROPY, loss_fn_config: LossFnConfig | None
-    = None) -> PendingRequests'
+  signature: 'async forward_backward_post(session_id: str, batch: List[Datum] | None
+    = None, *, loss_fn: str | LossFn = LossFn.CROSS_ENTROPY, loss_fn_config: LossFnConfig
+    | None = None, text_only_input: TextOnlyTrainingInput | None = None) -> PendingRequests'
   parameters:
   - name: session_id
     description: The session ID.
@@ -379,7 +436,7 @@ methods:
     - <xref:str>
   - name: batch
     description: List of Datum.
-    isRequired: true
+    defaultValue: None
     types:
     - <xref:list>[<xref:azure.ai.finetuningsessions.models.Datum>]
   keywordOnlyParameters:
@@ -394,6 +451,14 @@ methods:
     defaultValue: None
     types:
     - <xref:azure.ai.finetuningsessions.models.LossFnConfig>
+    - <xref:None>
+  - name: text_only_input
+    description: 'Reference samples instead of a token-native batch.
+
+      The returned handle polls without automatically re-POSTing reference training.'
+    defaultValue: None
+    types:
+    - <xref:azure.ai.finetuningsessions.models.TextOnlyTrainingInput>
     - <xref:None>
   return:
     description: PendingRequests handle.
@@ -534,8 +599,9 @@ methods:
     \ is treated as healthy\nbackpressure and retried in place \u2014 honoring `Retry-After`\
     \ + jitter \u2014 until\n`_SAMPLE_THROTTLE_TIMEOUT_SEC`, then a typed `RateLimitedError`\
     \ is raised."
-  signature: 'async sample(session_id: str, prompt_tokens: List[int] | ModelInput,
-    sampling_params: SamplingParams, *, checkpoint_id: str, num_samples: int = 1,
+  signature: 'async sample(session_id: str, prompt_tokens: List[int] | ModelInput
+    | None = None, sampling_params: SamplingParams | None = None, *, checkpoint_id:
+    str, text_only_input: TextOnlySampleInput | None = None, num_samples: int = 1,
     sampling_session_id: str | None = None, seq_id: int | None = None, prompt_logprobs:
     bool = False, topk_prompt_logprobs: int = 0) -> OperationResult'
   parameters:
@@ -548,13 +614,13 @@ methods:
     description: 'Tokenised prompt as a list of integer IDs, or a
 
       structured `ModelInput` for multimodal prompts.'
-    isRequired: true
+    defaultValue: None
     types:
     - <xref:list>[<xref:int>]
     - <xref:azure.ai.finetuningsessions.models.ModelInput>
   - name: sampling_params
     description: Generation parameters.
-    isRequired: true
+    defaultValue: None
     types:
     - <xref:azure.ai.finetuningsessions.models.SamplingParams>
   keywordOnlyParameters:
@@ -562,6 +628,14 @@ methods:
     description: Sampler checkpoint ID from `save_weights_for_sampler`.
     types:
     - <xref:str>
+  - name: text_only_input
+    description: 'Complete editable public message/tool history,
+
+      instead of prompt_tokens. Results contain choices, not token sequences.'
+    defaultValue: None
+    types:
+    - <xref:azure.ai.finetuningsessions.models.TextOnlySampleInput>
+    - <xref:None>
   - name: num_samples
     description: Number of completions. Default 1.
     defaultValue: '1'
@@ -615,10 +689,11 @@ methods:
     - <xref:azure.ai.finetuningsessions.models.OperationResult>
 - uid: azure.ai.finetuningsessions.aio.FineTuningSessionClient.save_weights_and_get_sampling_client_async
   name: save_weights_and_get_sampling_client_async
-  summary: "Sync current LoRA weights to the sampler (ephemeral \u2014 not persisted).\n\
-    \nUsed every training step to push weights for rollout sampling.\nThe engine skips\
-    \ blob persistence because `sampling_session_seq_id`\nis set. The SDK maintains\
-    \ an internal per-session counter \u2014 the user\nnever sees it."
+  summary: 'Make current LoRA weights available to the sampler without persisting
+    them.
+
+
+    Await the returned task before using the updated sampling weights.'
   signature: 'async save_weights_and_get_sampling_client_async(session_id: str, name:
     str) -> Task[OperationResult]'
   parameters:
@@ -678,12 +753,10 @@ methods:
     - <xref:asyncio.Task>[<xref:azure.ai.finetuningsessions.models.OperationResult>]
 - uid: azure.ai.finetuningsessions.aio.FineTuningSessionClient.save_weights_for_sampler_async
   name: save_weights_for_sampler_async
-  summary: 'Save sampler weights and persist them to blob storage.
+  summary: 'Save a named, persisted sampler checkpoint.
 
 
-    The engine persists the checkpoint because `sampling_session_seq_id`
-
-    is not set.'
+    Await the returned task before using the checkpoint for sampling.'
   signature: 'async save_weights_for_sampler_async(session_id: str, name: str) ->
     Task[OperationResult]'
   parameters:

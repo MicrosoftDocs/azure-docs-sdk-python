@@ -22,11 +22,15 @@ variables:
   - <xref:str>
 - description: 'The candidate''s current lifecycle state. Required. Known values are:
 
-    "generating", "evaluating", "completed", and "failed".'
+    "generating", "evaluating", "completed", "failed", and "skipped".'
   name: status
   types:
   - <xref:str>
   - <xref:azure.ai.projects.models.AgentOptimizationCandidateStatus>
+- description: Primary failure or skip reason. Omitted for other candidate statuses.
+  name: error
+  types:
+  - <xref:azure.ai.projects.models.ApiError>
 - description: 'Timestamp when work on this candidate slot began, represented in Unix
     time.
 
@@ -41,12 +45,37 @@ variables:
   name: output
   types:
   - <xref:azure.ai.projects.models.AgentOptimizationCandidateOutput>
+- description: 'Persisted skill execution snapshot, including partial outcomes.
+
+    Populated on candidate GET when available and omitted from LIST.'
+  name: execution_summary
+  types:
+  - <xref:azure.ai.projects.models.AgentOptimizationSkillExecutionSummary>
+- description: 'Frozen trace cohort and discovered agent skills for skill optimization.
+
+    Populated on candidate GET when available and omitted from LIST.'
+  name: resolved_context
+  types:
+  - <xref:azure.ai.projects.models.AgentOptimizationSkillResolvedContext>
 - description: 'Human-readable explanation of why the optimizer produced this candidate.
 
     Populated on candidate GET when available and omitted from LIST.'
   name: rationale
   types:
   - <xref:str>
+- description: 'Metadata for files generated for this candidate, such as trace analysis.
+    Populated
+
+    on candidate GET when available and omitted from LIST. An empty list means no
+    files were
+
+    generated; omission means the inventory is not available. Metadata does not provide
+    file
+
+    content or a download URL.'
+  name: files
+  types:
+  - <xref:list>[<xref:azure.ai.projects.models.AgentOptimizationCandidateFile>]
 - description: 'Foundry agent version associated with this candidate. Omitted when
     no
 
@@ -54,9 +83,13 @@ variables:
   name: agent_version
   types:
   - <xref:str>
-- description: 'Comparative evaluation summary. Omitted when this candidate was not
+- description: 'Evaluation summary, including reporting-only measurements for skill
+    baseline
 
-    comparatively evaluated.'
+    and generated candidates. Omitted when no measurements are available. Missing
+    scores do not
+
+    imply success or zero.'
   name: evaluation
   types:
   - <xref:azure.ai.projects.models.AgentOptimizationCandidateEvaluation>
@@ -190,11 +223,39 @@ attributes:
   name: candidate_id
   summary: Server-assigned candidate identifier. Required.
   signature: 'candidate_id: str'
+- uid: azure.ai.projects.models.AgentOptimizationCandidate.error
+  name: error
+  summary: Primary failure or skip reason. Omitted for other candidate statuses.
+  signature: 'error: _models.ApiError | None'
 - uid: azure.ai.projects.models.AgentOptimizationCandidate.evaluation
   name: evaluation
-  summary: Comparative evaluation summary. Omitted when this candidate was not comparatively
-    evaluated.
+  summary: 'Evaluation summary, including reporting-only measurements for skill baseline
+    and generated
+
+    candidates. Omitted when no measurements are available. Missing scores do not
+    imply success or
+
+    zero.'
   signature: 'evaluation: _models.AgentOptimizationCandidateEvaluation | None'
+- uid: azure.ai.projects.models.AgentOptimizationCandidate.execution_summary
+  name: execution_summary
+  summary: 'Persisted skill execution snapshot, including partial outcomes. Populated
+    on candidate GET when
+
+    available and omitted from LIST.'
+  signature: 'execution_summary: _models.AgentOptimizationSkillExecutionSummary |
+    None'
+- uid: azure.ai.projects.models.AgentOptimizationCandidate.files
+  name: files
+  summary: 'Metadata for files generated for this candidate, such as trace analysis.
+    Populated on candidate
+
+    GET when available and omitted from LIST. An empty list means no files were generated;
+    omission
+
+    means the inventory is not available. Metadata does not provide file content or
+    a download URL.'
+  signature: 'files: list[''_models.AgentOptimizationCandidateFile''] | None'
 - uid: azure.ai.projects.models.AgentOptimizationCandidate.job_id
   name: job_id
   summary: Identifier of the parent optimization job. Required.
@@ -221,6 +282,13 @@ attributes:
 
     GET when available and omitted from LIST.'
   signature: 'rationale: str | None'
+- uid: azure.ai.projects.models.AgentOptimizationCandidate.resolved_context
+  name: resolved_context
+  summary: 'Frozen trace cohort and discovered agent skills for skill optimization.
+    Populated on candidate
+
+    GET when available and omitted from LIST.'
+  signature: 'resolved_context: _models.AgentOptimizationSkillResolvedContext | None'
 - uid: azure.ai.projects.models.AgentOptimizationCandidate.started_at
   name: started_at
   summary: Timestamp when work on this candidate slot began, represented in Unix time.
@@ -230,5 +298,5 @@ attributes:
   name: status
   summary: '"generating",
 
-    "evaluating", "completed", and "failed".'
+    "evaluating", "completed", "failed", and "skipped".'
   signature: 'status: str | _models.AgentOptimizationCandidateStatus'

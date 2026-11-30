@@ -19,7 +19,7 @@ variables:
   - <xref:azure.ai.projects.models.EvaluatorVersion>
 - description: 'Current lifecycle status. Required. Known values are: "queued", "in_progress",
 
-    "succeeded", "failed", and "cancelled".'
+    "succeeded", "failed", "cancelled", and "skipped".'
   name: status
   types:
   - <xref:str>
@@ -34,9 +34,18 @@ variables:
   name: sources
   types:
   - <xref:list>[<xref:azure.ai.projects.models.EvaluatorGenerationJobSource>]
-- description: "The LLM model to use for rubric generation (e.g., 'gpt-4o'). Required\
-    \ \u2014 users must\nprovide their own model rather than relying on service-owned\
-    \ capacity. Required."
+- description: 'Generation intent selected or inherited for this generation attempt.
+    Omitted
+
+    when no category was supplied. Known values are: "quality" and "safety".'
+  name: category
+  types:
+  - <xref:str>
+  - <xref:azure.ai.projects.models.EvaluatorGenerationCategory>
+- description: 'The LLM model used for quality rubric generation (e.g., ''gpt-4o'').
+    Empty when
+
+    safety generation uses centrally managed simulation capacity. Required.'
   name: model
   types:
   - <xref:str>
@@ -90,6 +99,32 @@ variables:
   name: evaluator_description
   types:
   - <xref:str>
+- description: 'Rubric scoring selected for this generation attempt, including an
+    inherited
+
+    saved mode. Omitted for legacy generation.'
+  name: scoring
+  types:
+  - <xref:azure.ai.projects.models.RubricScoring>
+- description: 'Normalized pass threshold supplied or inherited for this generation
+
+    attempt. Omitted when no threshold was supplied or saved. Boolean scoring always
+    uses an
+
+    effective threshold of 1.'
+  name: pass_threshold
+  types:
+  - <xref:float>
+- description: 'Caller-approved dimensions fixed for this generation attempt, not
+    the
+
+    complete generated result. Omission retains normal regeneration ownership handling;
+    an empty
+
+    list explicitly clears the fixed set.'
+  name: dimensions
+  types:
+  - <xref:list>[<xref:azure.ai.projects.models.Dimension>]
 - description: 'The timestamp when the job was created, represented in Unix time (seconds
 
     since January 1, 1970). Required.'
@@ -234,6 +269,13 @@ methods:
     types:
     - <xref:typing.ValuesView>
 attributes:
+- uid: azure.ai.projects.models.EvaluatorGenerationJob.category
+  name: category
+  summary: 'Generation intent selected or inherited for this generation attempt. Omitted
+    when no category
+
+    was supplied. Known values are: "quality" and "safety".'
+  signature: 'category: str | _models.EvaluatorGenerationCategory | None'
 - uid: azure.ai.projects.models.EvaluatorGenerationJob.created_at
   name: created_at
   summary: 'The timestamp when the job was created, represented in Unix time (seconds
@@ -241,6 +283,16 @@ attributes:
 
     1970). Required.'
   signature: 'created_at: datetime'
+- uid: azure.ai.projects.models.EvaluatorGenerationJob.dimensions
+  name: dimensions
+  summary: 'Caller-approved dimensions fixed for this generation attempt, not the
+    complete generated
+
+    result. Omission retains normal regeneration ownership handling; an empty list
+    explicitly
+
+    clears the fixed set.'
+  signature: 'dimensions: list[''_models.Dimension''] | None'
 - uid: azure.ai.projects.models.EvaluatorGenerationJob.error
   name: error
   summary: "Error details \u2014 populated only on failure."
@@ -323,14 +375,30 @@ attributes:
     | None'
 - uid: azure.ai.projects.models.EvaluatorGenerationJob.model
   name: model
-  summary: "The LLM model to use for rubric generation (e.g., 'gpt-4o'). Required\
-    \ \u2014 users must provide\ntheir own model rather than relying on service-owned\
-    \ capacity. Required."
+  summary: 'The LLM model used for quality rubric generation (e.g., ''gpt-4o''). Empty
+    when safety generation
+
+    uses centrally managed simulation capacity. Required.'
   signature: 'model: str'
+- uid: azure.ai.projects.models.EvaluatorGenerationJob.pass_threshold
+  name: pass_threshold
+  summary: 'Normalized pass threshold supplied or inherited for this generation attempt.
+    Omitted when no
+
+    threshold was supplied or saved. Boolean scoring always uses an effective threshold
+    of 1.'
+  signature: 'pass_threshold: float | None'
 - uid: azure.ai.projects.models.EvaluatorGenerationJob.result
   name: result
   summary: Result produced on success.
   signature: 'result: _models.EvaluatorVersion | None'
+- uid: azure.ai.projects.models.EvaluatorGenerationJob.scoring
+  name: scoring
+  summary: 'Rubric scoring selected for this generation attempt, including an inherited
+    saved mode. Omitted
+
+    for legacy generation.'
+  signature: 'scoring: _models.RubricScoring | None'
 - uid: azure.ai.projects.models.EvaluatorGenerationJob.sources
   name: sources
   summary: "Source materials for generation \u2014 agent descriptions, prompts, traces,\
@@ -341,7 +409,7 @@ attributes:
   name: status
   summary: '"queued", "in_progress",
 
-    "succeeded", "failed", and "cancelled".'
+    "succeeded", "failed", "cancelled", and "skipped".'
   signature: 'status: str | _models.JobStatus'
 - uid: azure.ai.projects.models.EvaluatorGenerationJob.usage
   name: usage

@@ -1,0 +1,74 @@
+### YamlMime:PythonClass
+uid: azure.ai.projects.operations.BetaLiveConnection
+name: BetaLiveConnection
+fullName: azure.ai.projects.operations.BetaLiveConnection
+module: azure.ai.projects.operations
+summary: 'Send and receive events on a GPT Live connection.
+
+
+  Service errors arrive as error events. Use the context manager to close
+
+  the connection. Send `session.close` to end the session; Live has no
+
+  `response.cancel` command.'
+constructor:
+  syntax: 'BetaLiveConnection(connection: ClientConnection)'
+  parameters:
+  - name: connection
+    isRequired: true
+methods:
+- uid: azure.ai.projects.operations.BetaLiveConnection.close
+  name: close
+  summary: Close the socket once.
+  signature: 'close(*, code: int = 1000, reason: str = '''') -> None'
+  keywordOnlyParameters:
+  - name: code
+    description: WebSocket close code.
+    defaultValue: '1000'
+    types:
+    - <xref:int>
+  - name: reason
+    description: WebSocket close reason.
+    types:
+    - <xref:str>
+- uid: azure.ai.projects.operations.BetaLiveConnection.recv
+  name: recv
+  summary: Receive an SDK event model, or a dictionary for an unknown event type.
+  signature: 'recv(*, timeout: float | None = None) -> LiveServerEvent | Mapping[str,
+    Any]'
+  keywordOnlyParameters:
+  - name: timeout
+    description: Maximum receive wait in seconds; None waits indefinitely.
+    defaultValue: None
+    types:
+    - <xref:float>
+    - <xref:None>
+  return:
+    description: The server event.
+    types:
+    - <xref:azure.ai.projects.models.LiveServerEvent>
+  exceptions:
+  - type: ConnectionResetError
+    description: On graceful or abnormal socket closure.
+  - type: TimeoutError
+    description: When the receive deadline expires.
+- uid: azure.ai.projects.operations.BetaLiveConnection.send
+  name: send
+  summary: Send an SDK event model, mapping, or JSON string.
+  signature: 'send(event: LiveClientEvent | str | Mapping[str, Any]) -> None'
+  parameters:
+  - name: event
+    description: The client event.
+    isRequired: true
+    types:
+    - <xref:azure.ai.projects.operations.LiveClientEvent>
+  exceptions:
+  - type: ValueError
+    description: If the supplied JSON string is invalid.
+attributes:
+- uid: azure.ai.projects.operations.BetaLiveConnection.closed
+  name: closed
+  summary: Whether the underlying WebSocket connection has been closed.
+  return:
+    types:
+    - <xref:bool>

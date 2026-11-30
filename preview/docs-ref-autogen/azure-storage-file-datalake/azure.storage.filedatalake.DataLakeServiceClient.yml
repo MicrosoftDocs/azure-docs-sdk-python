@@ -76,12 +76,46 @@ constructor:
       [https://storage.azure.com/](https://storage.azure.com/) (default) or [https:/](https:/)/<account>.blob.core.windows.net.'
     types:
     - <xref:str>
+  - name: use_session
+    description: 'If True, enable session-based authentication for this file system.
+
+      When enabled, eligible GET requests issued by this client will be authenticated
+      using
+
+      a short-lived session credential obtained from the service instead
+
+      of the provided TokenCredential. Only supported with a TokenCredential;
+
+      TypeError is raised otherwise. Defaults to False.'
+    types:
+    - <xref:bool>
+  - name: session_provider
+    description: 'Creates, caches, and invalidates the session credentials used for
+
+      session-based authentication. Supply a shared instance to reuse the session
+      cache across
+
+      multiple clients; when omitted, one is created and scoped to this client. Only
+      has an
+
+      effect when *use_session* is True.'
+    types:
+    - <xref:azure.storage.filedatalake.SessionProvider>
+  - name: session_account_name
+    description: 'The storage account name used to sign session-authenticated
+
+      requests. If omitted, it is derived from the account URL. Required when using
+      a custom
+
+      endpoint, where the account name cannot be determined from the URL.'
+    types:
+    - <xref:str>
 examples:
 - "Creating the DataLakeServiceClient from connection string.<!--[!code-python[Main](les\\\
   datalake_samples_service.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
   : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\ToolCache\\\
   \\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\\
-  360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_service.py\"\
+  365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_service.py\"\
   , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"highlight_args\"\
   : {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\n   from azure.storage.filedatalake\
   \ import DataLakeServiceClient\n\n   datalake_service_client = DataLakeServiceClient.from_connection_string(self.connection_string)\n\
@@ -89,7 +123,7 @@ examples:
   datalake_samples_service.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
   : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\ToolCache\\\
   \\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\\
-  360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_service.py\"\
+  365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_service.py\"\
   , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"highlight_args\"\
   : {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\n   from azure.identity\
   \ import DefaultAzureCredential\n\n   token_credential = DefaultAzureCredential()\n\
@@ -170,7 +204,7 @@ methods:
     datalake_samples_service.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_service.py\"\
+    dist_temp\\\\365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_service.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   datalake_service_client.create_file_system(\"filesystemservice\")\n\n   ````\n"
@@ -182,7 +216,26 @@ methods:
     The file system and any files contained within it are later deleted during garbage
     collection.
 
-    If the file system is not found, a ResourceNotFoundError will be raised.'
+    If the file system is not found, a ResourceNotFoundError will be raised.
+
+
+    When a file system is deleted, a file system with the same name can''t be created
+
+    for at least 30 seconds.  The file system might not be available for more than
+
+    30 seconds if the service is still processing the request.  While the file system
+
+    is being deleted, attempts to create a file system of the same name fail with
+
+    status code 409 (Conflict).  The service indicates that the file system is being
+
+    deleted.  Operations on files within the file system, including reads and writes,
+
+    may continue to succeed for up to 30 seconds after the delete request is
+
+    accepted.  After this period, all operations on the file system and its files
+
+    fail with status code 404 (Not Found).'
   signature: 'delete_file_system(file_system: FileSystemProperties | str, **kwargs:
     Any) -> FileSystemClient'
   parameters:
@@ -261,7 +314,7 @@ methods:
     datalake_samples_service.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_service.py\"\
+    dist_temp\\\\365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_service.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   datalake_service_client.delete_file_system(\"filesystemservice\")\n\n   ````\n"
@@ -327,7 +380,7 @@ methods:
     datalake_samples_file_system.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_file_system.py\"\
+    dist_temp\\\\365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_file_system.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   from azure.storage.filedatalake import DataLakeServiceClient\n\n   datalake_service_client\
@@ -369,7 +422,7 @@ methods:
     datalake_samples_service.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_service.py\"\
+    dist_temp\\\\365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_service.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   directory_client = datalake_service_client.get_directory_client(\n      \
@@ -410,7 +463,7 @@ methods:
     datalake_samples_service.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_service.py\"\
+    dist_temp\\\\365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_service.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   file_client = datalake_service_client.get_file_client(file_system_client.file_system_name,\
@@ -440,7 +493,7 @@ methods:
     datalake_samples_file_system.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_file_system.py\"\
+    dist_temp\\\\365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_file_system.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   # Instantiate a DataLakeServiceClient using a connection string\n   from\
@@ -521,7 +574,7 @@ methods:
     datalake_samples_service.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_service.py\"\
+    dist_temp\\\\365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_service.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   from datetime import datetime, timedelta\n\n   user_delegation_key = datalake_service_client.get_user_delegation_key(\n\
@@ -596,7 +649,7 @@ methods:
     datalake_samples_service.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
     : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\\
     ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\\
-    dist_temp\\\\360\\\\azure_storage_file_datalake-12.26.0b1\\\\samples\\\\datalake_samples_service.py\"\
+    dist_temp\\\\365\\\\azure_storage_file_datalake-12.27.0b1\\\\samples\\\\datalake_samples_service.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   file_systems = datalake_service_client.list_file_systems()\n   for file_system\

@@ -94,6 +94,27 @@ constructor:
     defaultValue: exponential
     types:
     - <xref:str>
+  - name: try_timeout
+    description: 'The timeout in seconds bounding a single attempt of an operation,
+
+      rather than the whole operation. Applies to sending, management operations,
+      and AMQP link
+
+      acquisition, including the link acquisition performed by *receive_messages*.
+      The value must
+
+      be greater than 0 if specified. Default is None, meaning no per-attempt bound.
+      It does not
+
+      bound the *receive_messages* long poll, the receiver iterator''s own wait, or
+      receiver-link
+
+      settlement. Management-link settlement uses this value when configured and an
+      internal
+
+      60-second default otherwise.'
+    types:
+    - <xref:float>
   - name: custom_endpoint_address
     description: 'The custom endpoint address to use for establishing a connection
       to
@@ -147,13 +168,14 @@ examples:
   sample_code_servicebus.py )]-->\n\n<!-- literal_block {\"ids\": [], \"classes\"\
   : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\": \"C:\\\\ToolCache\\\
   \\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\\dist_temp\\\\\
-  295\\\\azure_servicebus-7.14.3\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
+  301\\\\azure_servicebus-7.15.0\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
   , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"highlight_args\"\
   : {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\n   import os\n\
   \   from azure.identity import DefaultAzureCredential\n   from azure.servicebus\
   \ import ServiceBusClient\n\n   fully_qualified_namespace = os.environ[\"SERVICEBUS_FULLY_QUALIFIED_NAMESPACE\"\
-  ]\n   servicebus_client = ServiceBusClient(\n       fully_qualified_namespace=fully_qualified_namespace,\
-  \ credential=DefaultAzureCredential()\n   )\n\n   ````\n"
+  ]\n   servicebus_client = ServiceBusClient(\n       fully_qualified_namespace=fully_qualified_namespace,\n\
+  \       credential=DefaultAzureCredential(),\n       try_timeout=30,\n   )\n\n \
+  \  ````\n"
 methods:
 - uid: azure.servicebus.ServiceBusClient.close
   name: close
@@ -235,6 +257,27 @@ methods:
     defaultValue: exponential
     types:
     - <xref:str>
+  - name: try_timeout
+    description: 'The timeout in seconds bounding a single attempt of an operation,
+
+      rather than the whole operation. Applies to sending, management operations,
+      and AMQP link
+
+      acquisition, including the link acquisition performed by *receive_messages*.
+      The value must
+
+      be greater than 0 if specified. Default is None, meaning no per-attempt bound.
+      It does not
+
+      bound the *receive_messages* long poll, the receiver iterator''s own wait, or
+      receiver-link
+
+      settlement. Management-link settlement uses this value when configured and an
+      internal
+
+      60-second default otherwise.'
+    types:
+    - <xref:float>
   - name: custom_endpoint_address
     description: 'The custom endpoint address to use for establishing a connection
       to
@@ -285,7 +328,7 @@ methods:
     sync_samples\\sample_code_servicebus.py )]-->\n\n<!-- literal_block {\"ids\":\
     \ [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\"\
     : \"C:\\\\ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\
-    \\dist_temp\\\\295\\\\azure_servicebus-7.14.3\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
+    \\dist_temp\\\\301\\\\azure_servicebus-7.15.0\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   import os\n   from azure.servicebus import ServiceBusClient\n\n   servicebus_connection_str\
@@ -357,11 +400,10 @@ methods:
   - name: max_wait_time
     description: 'The timeout in seconds to wait for the first and subsequent
 
-      messages to arrive. If no messages arrive, and no timeout is specified, this
-      call will not return
+      messages to arrive. The default value is None: iterating the receiver then waits
+      indefinitely,
 
-      until the connection is closed. The default value is None, meaning no timeout.
-      On a sessionful
+      while *receive_messages()* falls back to a 60 second bound. On a sessionful
 
       queue/topic when NEXT_AVAILABLE_SESSION is specified, this will act as the timeout
       for connecting.
@@ -384,24 +426,24 @@ methods:
     types:
     - <xref:typing.Optional>[<xref:azure.servicebus.AutoLockRenewer>]
   - name: prefetch_count
-    description: 'The maximum number of messages to cache with each request to the
-      service.
+    description: 'The number of messages the receiver requests ahead of a
+
+      receive call, so that receive calls can be served from the buffer instead of
+      waiting on a
+
+      service request. This is separate from the *max_message_count* argument to
+
+      *receive_messages*, which bounds a single call rather than the buffer.
 
       This setting is only for advanced performance tuning. Increasing this value
       will improve message throughput
 
       performance but increase the chance that messages will expire while they are
-      cached if they''re not
+      buffered if they''re not
 
       processed fast enough.
 
-      The default value is 0, meaning messages will be received from the service and
-      processed one at a time.
-
-      In the case of prefetch_count being 0, *ServiceBusReceiver.receive_messages*
-      would try to cache
-
-      *max_message_count* (if provided) within its request to the service.
+      The default value is 0, meaning prefetch is turned off.
 
       WARNING: If prefetch_count > 0 and RECEIVE_AND_DELETE mode is used, all prefetched
       messages will stay in
@@ -449,7 +491,7 @@ methods:
     sync_samples\\sample_code_servicebus.py )]-->\n\n<!-- literal_block {\"ids\":\
     \ [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\"\
     : \"C:\\\\ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\
-    \\dist_temp\\\\295\\\\azure_servicebus-7.14.3\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
+    \\dist_temp\\\\301\\\\azure_servicebus-7.15.0\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   import os\n   from azure.servicebus import ServiceBusClient\n\n   servicebus_connection_str\
@@ -502,7 +544,7 @@ methods:
     sync_samples\\sample_code_servicebus.py )]-->\n\n<!-- literal_block {\"ids\":\
     \ [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\"\
     : \"C:\\\\ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\
-    \\dist_temp\\\\295\\\\azure_servicebus-7.14.3\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
+    \\dist_temp\\\\301\\\\azure_servicebus-7.15.0\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   import os\n   from azure.servicebus import ServiceBusClient\n\n   servicebus_connection_str\
@@ -584,11 +626,10 @@ methods:
   - name: max_wait_time
     description: 'The timeout in seconds to wait for the first and subsequent
 
-      messages to arrive. If no messages arrive, and no timeout is specified, this
-      call will not return
+      messages to arrive. The default value is None: iterating the receiver then waits
+      indefinitely,
 
-      until the connection is closed. The default value is None, meaning no timeout.
-      On a sessionful
+      while *receive_messages()* falls back to a 60 second bound. On a sessionful
 
       queue/topic when NEXT_AVAILABLE_SESSION is specified, this will act as the timeout
       for connecting.
@@ -611,24 +652,24 @@ methods:
     types:
     - <xref:typing.Optional>[<xref:azure.servicebus.AutoLockRenewer>]
   - name: prefetch_count
-    description: 'The maximum number of messages to cache with each request to the
-      service.
+    description: 'The number of messages the receiver requests ahead of a
+
+      receive call, so that receive calls can be served from the buffer instead of
+      waiting on a
+
+      service request. This is separate from the *max_message_count* argument to
+
+      *receive_messages*, which bounds a single call rather than the buffer.
 
       This setting is only for advanced performance tuning. Increasing this value
       will improve message throughput
 
       performance but increase the chance that messages will expire while they are
-      cached if they''re not
+      buffered if they''re not
 
       processed fast enough.
 
-      The default value is 0, meaning messages will be received from the service and
-      processed one at a time.
-
-      In the case of prefetch_count being 0, *ServiceBusReceiver.receive_messages*
-      would try to cache
-
-      *max_message_count* (if provided) within its request to the service.
+      The default value is 0, meaning prefetch is turned off.
 
       WARNING: If prefetch_count > 0 and RECEIVE_AND_DELETE mode is used, all prefetched
       messages will stay in
@@ -676,7 +717,7 @@ methods:
     sync_samples\\sample_code_servicebus.py )]-->\n\n<!-- literal_block {\"ids\":\
     \ [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\"\
     : \"C:\\\\ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\
-    \\dist_temp\\\\295\\\\azure_servicebus-7.14.3\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
+    \\dist_temp\\\\301\\\\azure_servicebus-7.15.0\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   import os\n   from azure.servicebus import ServiceBusClient\n\n   servicebus_connection_str\
@@ -733,7 +774,7 @@ methods:
     sync_samples\\sample_code_servicebus.py )]-->\n\n<!-- literal_block {\"ids\":\
     \ [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"source\"\
     : \"C:\\\\ToolCache\\\\Python\\\\3.12.10\\\\x64\\\\Lib\\\\site-packages\\\\py2docfx\\\
-    \\dist_temp\\\\295\\\\azure_servicebus-7.14.3\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
+    \\dist_temp\\\\301\\\\azure_servicebus-7.15.0\\\\samples\\\\sync_samples\\\\sample_code_servicebus.py\"\
     , \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\", \"\
     highlight_args\": {\"linenostart\": 1}, \"linenos\": false} -->\n\n````python\n\
     \n   import os\n   from azure.servicebus import ServiceBusClient\n\n   servicebus_connection_str\
@@ -741,3 +782,89 @@ methods:
     ]\n   servicebus_client = ServiceBusClient.from_connection_string(conn_str=servicebus_connection_str)\n\
     \   with servicebus_client:\n       topic_sender = servicebus_client.get_topic_sender(topic_name=topic_name)\n\
     \n   ````\n"
+- uid: azure.servicebus.ServiceBusClient.list_queue_sessions
+  name: list_queue_sessions
+  summary: 'List session IDs with active messages or stored session state in a session-enabled
+    queue.
+
+
+    If `state_updated_after` is specified, only sessions whose
+
+    session state was set or updated after that time are returned. If not specified,
+    returns
+
+    sessions with active messages or stored session state in the queue. Sessions with
+    neither
+
+    are excluded.'
+  signature: 'list_queue_sessions(queue_name: str, *, state_updated_after: datetime
+    | None = None, timeout: float | None = None) -> ItemPaged[str]'
+  parameters:
+  - name: queue_name
+    description: The name of the session-enabled queue.
+    isRequired: true
+    types:
+    - <xref:str>
+  keywordOnlyParameters:
+  - name: state_updated_after
+    description: 'If specified, only sessions whose
+
+      session state was set or updated after this time are returned.'
+    defaultValue: None
+    types:
+    - <xref:datetime.datetime>
+  - name: timeout
+    description: The total operation timeout in seconds, spent across every page.
+    defaultValue: None
+    types:
+    - <xref:float>
+  return:
+    description: A paged iterable of session ID strings.
+    types:
+    - <xref:azure.core.paging.ItemPaged>[<xref:str>]
+- uid: azure.servicebus.ServiceBusClient.list_subscription_sessions
+  name: list_subscription_sessions
+  summary: 'List session IDs with active messages or stored session state in a session-enabled
+    subscription.
+
+
+    If `state_updated_after` is specified, only sessions whose
+
+    session state was set or updated after that time are returned. If not specified,
+    returns
+
+    sessions with active messages or stored session state in the subscription. Sessions
+    with
+
+    neither are excluded.'
+  signature: 'list_subscription_sessions(topic_name: str, subscription_name: str,
+    *, state_updated_after: datetime | None = None, timeout: float | None = None)
+    -> ItemPaged[str]'
+  parameters:
+  - name: topic_name
+    description: The name of the topic.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: subscription_name
+    description: The name of the subscription.
+    isRequired: true
+    types:
+    - <xref:str>
+  keywordOnlyParameters:
+  - name: state_updated_after
+    description: 'If specified, only sessions whose
+
+      session state was set or updated after this time are returned.'
+    defaultValue: None
+    types:
+    - <xref:datetime.datetime>
+  - name: timeout
+    description: The total operation timeout in seconds, spent across every page.
+    defaultValue: None
+    types:
+    - <xref:float>
+  return:
+    description: A paged iterable of session ID strings.
+    types:
+    - <xref:azure.core.paging.ItemPaged>[<xref:str>]

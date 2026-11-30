@@ -62,6 +62,32 @@ methods:
     - <xref:azure.ai.projects.models.AgentOptimizationJob>
   exceptions:
   - type: azure.core.exceptions.HttpResponseError
+- uid: azure.ai.projects.aio.operations.AgentsOperations.create_from_prompt
+  name: create_from_prompt
+  summary: 'Generate an agent.
+
+
+    Generates and creates an agent from kind-specific high-level inputs. The generated
+    definition
+
+    remains fully editable through the standard agent versioning operations.'
+  signature: 'async create_from_prompt(body: _unions.GenerateAgentRequest, **kwargs:
+    Any) -> AgentDetails'
+  parameters:
+  - name: body
+    description: 'The kind-specific inputs for generating and creating an agent. Is
+      one of the
+
+      following types: GenerateVoiceAgentRequest Required.'
+    isRequired: true
+    types:
+    - <xref:azure.ai.projects.models.GenerateVoiceAgentRequest>
+  return:
+    description: AgentDetails. The AgentDetails is compatible with MutableMapping
+    types:
+    - <xref:azure.ai.projects.models.AgentDetails>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
 - uid: azure.ai.projects.aio.operations.AgentsOperations.create_session
   name: create_session
   summary: 'Create a session.
@@ -92,7 +118,7 @@ methods:
   keywordOnlyParameters:
   - name: version_indicator
     description: Determines which agent version backs the session. Required.
-    defaultValue: <object object at 0x00000193FBAA9210>
+    defaultValue: <object object at 0x00000245D6A0E550>
     types:
     - <xref:azure.ai.projects.models.VersionIndicator>
   - name: agent_session_id
@@ -140,7 +166,7 @@ methods:
       simple
 
       agent definition. Required.'
-    defaultValue: <object object at 0x00000193FBAA9210>
+    defaultValue: <object object at 0x00000245D6A0E550>
     types:
     - <xref:azure.ai.projects.models.AgentDefinition>
   - name: metadata
@@ -293,14 +319,14 @@ methods:
   keywordOnlyParameters:
   - name: manifest_id
     description: The manifest ID to import the agent version from. Required.
-    defaultValue: <object object at 0x00000193FBAA9210>
+    defaultValue: <object object at 0x00000245D6A0E550>
     types:
     - <xref:str>
   - name: parameter_values
     description: 'The inputs to the manifest that will result in a fully materialized
 
       Agent. Required.'
-    defaultValue: <object object at 0x00000193FBAA9210>
+    defaultValue: <object object at 0x00000245D6A0E550>
     types:
     - <xref:dict>[<xref:str>, <xref:any>]
   - name: metadata
@@ -570,6 +596,41 @@ methods:
     - <xref:typing.AsyncIterator>[<xref:bytes>]
   exceptions:
   - type: azure.core.exceptions.HttpResponseError
+- uid: azure.ai.projects.aio.operations.AgentsOperations.download_optimization_job_file
+  name: download_optimization_job_file
+  summary: 'Download an agent optimization job file.
+
+
+    Downloads a declared file as a binary stream. The path must match a file descriptor
+    returned by
+
+    the service. When candidate_id is omitted, the request is scoped to the job.'
+  signature: 'async download_optimization_job_file(job_id: str, *, path: str, candidate_id:
+    str | None = None, **kwargs: Any) -> AsyncIterator[bytes]'
+  parameters:
+  - name: job_id
+    description: The ID of the parent optimization job. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  keywordOnlyParameters:
+  - name: path
+    description: The file path returned in the file descriptor. Required.
+    types:
+    - <xref:str>
+  - name: candidate_id
+    description: 'The candidate that owns the file. Omit to request a job-level file.
+
+      Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+  return:
+    description: AsyncIterator[bytes]
+    types:
+    - <xref:typing.AsyncIterator>[<xref:bytes>]
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
 - uid: azure.ai.projects.aio.operations.AgentsOperations.download_session_file
   name: download_session_file
   summary: 'Download a session file.
@@ -710,7 +771,7 @@ methods:
     description: 'Publish scope for the Teams app. Known values are: "Personal",
 
       "Shared", and "Tenant". Required.'
-    defaultValue: <object object at 0x00000193FBAA9210>
+    defaultValue: <object object at 0x00000245D6A0E550>
     types:
     - <xref:str>
     - <xref:azure.ai.projects.models.Microsoft365PublishScope>
@@ -924,7 +985,13 @@ methods:
   summary: 'Get a candidate for an agent optimization job.
 
 
-    Retrieves a single candidate. Mutation values are always included.'
+    Retrieves a single candidate. Mutation values are always included. Skill optimization
+    detail
+
+    includes independent skill results, resolved context, and the persisted execution
+    snapshot when
+
+    available; these detail fields are omitted from candidate lists.'
   signature: 'async get_optimization_candidate(job_id: str, candidate_id: str, **kwargs:
     Any) -> AgentOptimizationCandidate'
   parameters:
@@ -999,21 +1066,21 @@ methods:
     \ (stdout / stderr) for a specific hosted agent session\nas a Server-Sent Events\
     \ (SSE) stream.\n\nEach SSE frame contains:\n\n* *event*: always *\"log\"* \n\n\
     * *data*: a plain-text log line (currently JSON-formatted, but the schema is not\
-    \ contractual and may include additional keys or change format over time; clients\
-    \ should treat it as an opaque string) \n\nExample SSE frames:\n\n<!-- literal_block\
-    \ {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\"\
-    : [], \"xml:space\": \"preserve\", \"force\": false, \"language\": \"default\"\
-    , \"highlight_args\": {}, \"linenos\": false} -->\n\n````default\n\n   event:\
-    \ log\n   data: {\"timestamp\":\"2026-03-10T09:33:17.121Z\",\"stream\":\"stdout\"\
-    ,\"message\":\"Starting FoundryCBAgent server on port 8088\"}\n\n   event: log\n\
-    \   data: {\"timestamp\":\"2026-03-10T09:33:17.130Z\",\"stream\":\"stderr\",\"\
-    message\":\"INFO: Application startup complete.\"}\n\n   event: log\n   data:\
-    \ {\"timestamp\":\"2026-03-10T09:34:52.714Z\",\"stream\":\"status\",\"message\"\
-    :\"Successfully connected to container\"}\n\n   event: log\n   data: {\"timestamp\"\
-    :\"2026-03-10T09:35:52.714Z\",\"stream\":\"status\",\"message\":\"No logs since\
-    \ last 60 seconds\"}\n   ````\n\nThe stream remains open until the client disconnects\
-    \ or the server\nterminates the connection. Clients should handle reconnection\
-    \ as needed."
+    \ contractual and may include additional keys or change format over time \u2014\
+    \ clients should treat it as an opaque string) \n\nExample SSE frames:\n\n<!--\
+    \ literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\": [],\
+    \ \"backrefs\": [], \"xml:space\": \"preserve\", \"force\": false, \"language\"\
+    : \"default\", \"highlight_args\": {}, \"linenos\": false} -->\n\n````default\n\
+    \n   event: log\n   data: {\"timestamp\":\"2026-03-10T09:33:17.121Z\",\"stream\"\
+    :\"stdout\",\"message\":\"Starting FoundryCBAgent server on port 8088\"}\n\n \
+    \  event: log\n   data: {\"timestamp\":\"2026-03-10T09:33:17.130Z\",\"stream\"\
+    :\"stderr\",\"message\":\"INFO: Application startup complete.\"}\n\n   event:\
+    \ log\n   data: {\"timestamp\":\"2026-03-10T09:34:52.714Z\",\"stream\":\"status\"\
+    ,\"message\":\"Successfully connected to container\"}\n\n   event: log\n   data:\
+    \ {\"timestamp\":\"2026-03-10T09:35:52.714Z\",\"stream\":\"status\",\"message\"\
+    :\"No logs since last 60 seconds\"}\n   ````\n\nThe stream remains open until\
+    \ the client disconnects or the server\nterminates the connection. Clients should\
+    \ handle reconnection as needed."
   signature: 'async get_session_log_stream(agent_name: str, agent_version: str, session_id:
     str, **kwargs: Any) -> SessionLogEvent'
   parameters:
@@ -1130,14 +1197,25 @@ methods:
   summary: 'List candidates for an agent optimization job.
 
 
-    Lists candidates for the given optimization job with cursor pagination, including
-    the original
+    Lists candidates for the given optimization job with cursor pagination. Agent
+    optimization can
 
-    baseline and generated candidates. Each `output.mutations` item identifies a changed
+    include the original baseline and multiple generated candidates; prompt and skill
+    optimization
 
-    attribute by `type`; mutation `value` fields are omitted unless the client passes
+    generate a single candidate. Evaluated skill jobs also expose the original baseline
+    for
 
-    `expand=mutations`.'
+    reporting through the existing evaluation field; the baseline is not a generated
+    alternative. A
+
+    generated skill candidate contains zero or more skill outcomes, not one candidate
+    per skill.
+
+    Each `output.mutations` item identifies a changed attribute by `type`; mutation
+    `value`
+
+    fields are omitted unless the client passes `expand=mutations`.'
   signature: 'list_optimization_candidates(job_id: str, *, expand: list[Union[str,
     azure.ai.projects.models._enums.AgentOptimizationCandidateExpand]] | None = None,
     limit: int | None = None, order: str | PageOrder | None = None, before: str |
@@ -1244,7 +1322,8 @@ methods:
   - name: status
     description: 'Filter to jobs in this lifecycle state. Known values are: "queued",
 
-      "in_progress", "succeeded", "failed", and "cancelled". Default value is None.'
+      "in_progress", "succeeded", "failed", "cancelled", and "skipped". Default value
+      is None.'
     defaultValue: None
     types:
     - <xref:str>
@@ -1467,15 +1546,24 @@ methods:
   summary: 'Promote a candidate for an agent optimization job.
 
 
-    Promotes a candidate to the Foundry agent stored in the parent job''s target configuration.
+    Promotes a supported completed candidate to the Foundry agent stored in the parent
+    job''s target
 
-    Promotion is unavailable when the job omitted target_configuration. Prompt-agent
-    promotion
+    configuration. A skill-optimization candidate must be the evaluated learned candidate
+    for a
 
-    creates a new agent version. Hosted-agent promotion currently records promotion
-    metadata
+    supported Prompt or Managed target; baseline, unevaluated, agentless, and unsupported-runtime
 
-    without deploying a new hosted-agent version.'
+    skill candidates cannot be promoted. Skill promotion releases the exact evaluated
+    candidate
+
+    configuration without regenerating skills. Prompt-agent promotion creates a new
+    agent version.
+
+    Hosted-agent promotion currently records promotion metadata without deploying
+    a new
+
+    hosted-agent version.'
   signature: 'async promote_optimization_candidate(job_id: str, candidate_id: str,
     **kwargs: Any) -> AgentOptimizationCandidate'
   parameters:
@@ -1535,7 +1623,7 @@ methods:
     description: 'Publish scope for the Teams app. Known values are: "Personal",
 
       "Shared", and "Tenant". Required.'
-    defaultValue: <object object at 0x00000193FBAA9210>
+    defaultValue: <object object at 0x00000245D6A0E550>
     types:
     - <xref:str>
     - <xref:azure.ai.projects.models.Microsoft365PublishScope>

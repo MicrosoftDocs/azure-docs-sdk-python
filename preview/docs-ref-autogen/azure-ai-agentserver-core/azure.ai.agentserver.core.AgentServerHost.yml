@@ -5,13 +5,13 @@ fullName: azure.ai.agentserver.core.AgentServerHost
 module: azure.ai.agentserver.core
 summary: "Agent server host framework for Azure AI Hosted Agent containers.\n\nA <xref:starlette.applications.Starlette>\
   \ subclass providing the\nprotocol-agnostic infrastructure required by all hosted\
-  \ agent containers:\n\n* Health probe (`GET /readiness`) \n\n* Graceful shutdown\
-  \ handling (SIGTERM, configurable timeout) \n\n* OpenTelemetry tracing with Azure\
-  \ Monitor and OTLP exporters \n\n* Hypercorn-based ASGI server with HTTP/1.1 \n\n\
-  Protocol packages subclass this host to add their own routes:\n\n<!-- literal_block\
-  \ {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\":\
-  \ [], \"xml:space\": \"preserve\", \"language\": \"default\", \"force\": false,\
-  \ \"linenos\": false} -->\n\n````default\n\n   from azure.ai.agentserver.invocations\
+  \ agent containers:\n\n* Health probe (`GET /readiness`) \n\n* Memory snapshot lifecycle\
+  \ hooks \n\n* Graceful shutdown handling (SIGTERM, configurable timeout) \n\n* OpenTelemetry\
+  \ tracing with Azure Monitor and OTLP exporters \n\n* Hypercorn-based ASGI server\
+  \ with HTTP/1.1 \n\nProtocol packages subclass this host to add their own routes:\n\
+  \n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\"\
+  : [], \"backrefs\": [], \"xml:space\": \"preserve\", \"language\": \"default\",\
+  \ \"force\": false, \"linenos\": false} -->\n\n````default\n\n   from azure.ai.agentserver.invocations\
   \ import InvocationAgentServerHost\n\n   app = InvocationAgentServerHost()\n\n \
   \  @app.invoke_handler\n   async def handle(request):\n       return JSONResponse({\"\
   ok\": True})\n\n   app.run()\n   ````\n\nFor multi-protocol agents, compose via\
@@ -95,11 +95,11 @@ constructor:
   - name: log_level
     defaultValue: None
   - name: access_log
-    defaultValue: <object object at 0x00000203F0D02250>
+    defaultValue: <object object at 0x0000026483FAA200>
   - name: access_log_format
     defaultValue: None
   - name: configure_observability
-    defaultValue: <function configure_observability at 0x00000203F3022F20>
+    defaultValue: <function configure_observability at 0x000002648629D300>
   - name: routes
     defaultValue: None
 methods:
@@ -156,6 +156,44 @@ methods:
     defaultValue: None
   - name: include_in_schema
     defaultValue: 'True'
+- uid: azure.ai.agentserver.core.AgentServerHost.after_restore_handler
+  name: after_restore_handler
+  summary: 'Register a function to rebuild process state after snapshot restore.
+
+
+    Environment overrides are applied before the function is called.'
+  signature: 'after_restore_handler(fn: Callable[[AgentSessionContext], Awaitable[None]])
+    -> Callable[[AgentSessionContext], Awaitable[None]]'
+  parameters:
+  - name: fn
+    description: Async function called with the restored session context.
+    isRequired: true
+    types:
+    - <xref:typing.Callable>[[<xref:azure.ai.agentserver.core.AgentSessionContext>],
+      <xref:typing.Awaitable>[<xref:None>]]
+  return:
+    description: The original function (unmodified).
+    types:
+    - <xref:typing.Callable>[[<xref:azure.ai.agentserver.core.AgentSessionContext>],
+      <xref:typing.Awaitable>[<xref:None>]]
+- uid: azure.ai.agentserver.core.AgentServerHost.before_snapshot_handler
+  name: before_snapshot_handler
+  summary: 'Register a function to release process state before a memory snapshot.
+
+
+    The hook is serialized and runs at most once for each snapshot cycle.'
+  signature: 'before_snapshot_handler(fn: Callable[[], Awaitable[None]]) -> Callable[[],
+    Awaitable[None]]'
+  parameters:
+  - name: fn
+    description: Async function called before the platform captures the process.
+    isRequired: true
+    types:
+    - <xref:typing.Callable>[[], <xref:typing.Awaitable>[<xref:None>]]
+  return:
+    description: The original function (unmodified).
+    types:
+    - <xref:typing.Callable>[[], <xref:typing.Awaitable>[<xref:None>]]
 - uid: azure.ai.agentserver.core.AgentServerHost.build_middleware_stack
   name: build_middleware_stack
   signature: build_middleware_stack() -> Callable[[MutableMapping[str, Any], Callable[[],
@@ -185,6 +223,28 @@ methods:
     isRequired: true
   - name: name
     defaultValue: None
+- uid: azure.ai.agentserver.core.AgentServerHost.readiness_handler
+  name: readiness_handler
+  summary: 'Register a function to handle readiness probe requests.
+
+
+    The registered function replaces the default healthy response for
+
+    `GET /readiness`.'
+  signature: 'readiness_handler(fn: Callable[[Request], Awaitable[Response]]) -> Callable[[Request],
+    Awaitable[Response]]'
+  parameters:
+  - name: fn
+    description: 'Async function accepting the incoming request and returning
+
+      the readiness response.'
+    isRequired: true
+    types:
+    - <xref:typing.Callable>[[<xref:Request>], <xref:typing.Awaitable>[<xref:Response>]]
+  return:
+    description: The original function (unmodified).
+    types:
+    - <xref:typing.Callable>[[<xref:Request>], <xref:typing.Awaitable>[<xref:Response>]]
 - uid: azure.ai.agentserver.core.AgentServerHost.register_pre_shutdown_callback
   name: register_pre_shutdown_callback
   summary: "Register a synchronous callback to run on SIGTERM signal receipt.\n\n\

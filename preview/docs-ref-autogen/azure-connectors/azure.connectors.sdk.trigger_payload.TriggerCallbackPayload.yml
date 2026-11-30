@@ -1,0 +1,80 @@
+### YamlMime:PythonClass
+uid: azure.connectors.sdk.trigger_payload.TriggerCallbackPayload
+name: TriggerCallbackPayload
+fullName: azure.connectors.sdk.trigger_payload.TriggerCallbackPayload
+module: azure.connectors.sdk.trigger_payload
+summary: "Envelope type for Connector Namespace trigger callback payloads.\n\nThe\
+  \ Connector Namespace delivers callbacks in two shapes depending on the\ntrigger\
+  \ configuration's splitOn setting:\n\n* Batch (splitOn disabled): `{\"body\": {\"\
+  value\": [...items...]}}` \n\n* Single-item (splitOn enabled): `{\"body\": {...item...}}`\
+  \ \n\nUse the <xref:azure.connectors.sdk.trigger_payload.TriggerCallbackPayload.from_dict>\
+  \ factory method to parse payloads that handles\nboth shapes transparently, always\
+  \ normalizing into `body.value` as a list.\n\nType parameter T is the connector-specific\
+  \ trigger item type\n(e.g., GraphClientReceiveMessage for Office 365 email triggers)."
+constructor:
+  syntax: 'TriggerCallbackPayload(body: TriggerCallbackBody[T] | None = None)'
+  parameters:
+  - name: body
+    defaultValue: None
+methods:
+- uid: azure.connectors.sdk.trigger_payload.TriggerCallbackPayload.from_dict
+  name: from_dict
+  summary: 'Parse a dictionary into a TriggerCallbackPayload, handling both batch
+
+    and single-item shapes.'
+  signature: 'from_dict(data: dict[str, Any] | None, item_parser: Callable[[dict[str,
+    Any]], T] | None = None) -> TriggerCallbackPayload[T] | None'
+  parameters:
+  - name: data
+    description: The dictionary to parse (typically from JSON), or None.
+    isRequired: true
+  - name: item_parser
+    description: 'Optional callable to convert each item dict to type T.
+
+      If not provided, items are returned as-is (dict).'
+    defaultValue: None
+  return:
+    description: A TriggerCallbackPayload instance, or None if data is None.
+  examples:
+  - '
+
+    ```
+
+
+    >>> import json
+
+    >>> # Batch shape payload
+
+    >>> batch_json = ''{"body": {"value": [{"id": "1"}]}}''
+
+    >>> payload = TriggerCallbackPayload.from_dict(json.loads(batch_json))
+
+    >>> len(payload.body.value)
+
+    1
+
+    ```
+
+
+
+    ```
+
+
+    >>> # Single-item shape payload
+
+    >>> single_json = ''{"body": {"id": "1", "subject": "Test"}}''
+
+    >>> payload = TriggerCallbackPayload.from_dict(json.loads(single_json))
+
+    >>> len(payload.body.value)
+
+    1
+
+    ```
+
+    '
+attributes:
+- uid: azure.connectors.sdk.trigger_payload.TriggerCallbackPayload.body
+  name: body
+  summary: The body envelope containing the trigger items.
+  signature: 'body: TriggerCallbackBody[T] | None = None'

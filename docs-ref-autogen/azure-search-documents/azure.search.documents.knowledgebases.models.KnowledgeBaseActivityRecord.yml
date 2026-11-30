@@ -12,7 +12,17 @@ summary: 'Base type for activity records. Tracks execution details, timing, and 
   You probably want to use the sub-classes and not this class directly. Known sub-classes
   are:
 
-  KnowledgeBaseAgenticReasoningActivityRecord, KnowledgeBaseModelWebSummarizationActivityRecord'
+  KnowledgeBaseAgenticReasoningActivityRecord, KnowledgeBaseAzureBlobActivityRecord,
+
+  KnowledgeBaseFileActivityRecord, KnowledgeBaseIndexedOneLakeActivityRecord,
+
+  KnowledgeBaseIndexedSharePointActivityRecord, KnowledgeBaseIndexedSqlActivityRecord,
+
+  KnowledgeBaseModelAnswerSynthesisActivityRecord, KnowledgeBaseModelQueryPlanningActivityRecord,
+
+  KnowledgeBaseModelWebSummarizationActivityRecord, KnowledgeBaseSearchIndexActivityRecord,
+
+  KnowledgeBaseWebActivityRecord'
 constructor:
   syntax: 'KnowledgeBaseActivityRecord(*args: Any, **kwargs: Any)'
 variables:
@@ -22,11 +32,21 @@ variables:
   - <xref:int>
 - description: 'The type of the activity record. Required. Known values are: "searchIndex",
 
-    "azureBlob", "indexedOneLake", "web", "modelWebSummarization", and "agenticReasoning".'
+    "azureBlob", "indexedSharePoint", "indexedOneLake", "web", "file", "indexedSql",
+
+    "modelQueryPlanning", "modelAnswerSynthesis", "modelWebSummarization", and "agenticReasoning".'
   name: type
   types:
   - <xref:str>
   - <xref:azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecordType>
+- description: The time at which the activity started.
+  name: started_at
+  types:
+  - <xref:datetime.datetime>
+- description: The time at which the activity completed.
+  name: completed_at
+  types:
+  - <xref:datetime.datetime>
 - description: The elapsed time in milliseconds for the retrieval activity.
   name: elapsed_ms
   types:
@@ -38,6 +58,16 @@ variables:
   name: error
   types:
   - <xref:azure.search.documents.knowledgebases.models.KnowledgeBaseErrorDetail>
+- description: 'A warning message surfacing potential configuration issues observed
+    during the
+
+    activity, such as documents dropped due to score thresholding, token limit truncation,
+    or
+
+    timeout conditions.'
+  name: warning
+  types:
+  - <xref:str>
 methods:
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.as_dict
   name: as_dict
@@ -55,7 +85,7 @@ methods:
     - <xref:dict>
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.clear
   name: clear
-  summary: Remove all items from D.
+  summary: Remove all items from the dictionary.
   signature: clear() -> None
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.copy
   name: copy
@@ -69,7 +99,7 @@ methods:
     :param any default: The value to return if key is not in the dictionary. Defaults
     to None
 
-    :returns: D[k] if k in D, else d.
+    :returns: The value for key if key is in the dictionary, else default.
 
     :rtype: any'
   signature: 'get(key: str, default: Any = None) -> Any'
@@ -82,14 +112,14 @@ methods:
   name: items
   signature: items() -> ItemsView[str, Any]
   return:
-    description: set-like object providing a view on D's items
+    description: a set-like object providing a view on the mapping's items
     types:
     - <xref:typing.ItemsView>
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.keys
   name: keys
   signature: keys() -> KeysView[str]
   return:
-    description: a set-like object providing a view on D's keys
+    description: a set-like object providing a view on the mapping's keys
     types:
     - <xref:typing.KeysView>
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.pop
@@ -118,17 +148,20 @@ methods:
 
     :rtype: tuple
 
-    :raises KeyError: if D is empty.'
+    :raises KeyError: if the dictionary is empty.'
   signature: popitem() -> tuple[str, Any]
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.setdefault
   name: setdefault
-  summary: 'Same as calling D.get(k, d), and setting D[k]=d if k not found
+  summary: 'Return the value for key if key is in the dictionary; otherwise set the
+    key to
+
+    default and return default.
 
     :param str key: The key to look up.
 
     :param any default: The value to set if key is not in the dictionary
 
-    :returns: D[k] if k in D, else d.
+    :returns: The value for key if key is in the dictionary, else default.
 
     :rtype: any'
   signature: 'setdefault(key: str, default: ~typing.Any = <object object>) -> Any'
@@ -138,7 +171,7 @@ methods:
   - name: default
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.update
   name: update
-  summary: 'Updates D from mapping/iterable E and F.
+  summary: 'Update the dictionary from a mapping or an iterable of key-value pairs.
 
     :param any args: Either a mapping object or an iterable of key-value pairs.'
   signature: 'update(*args: Any, **kwargs: Any) -> None'
@@ -146,10 +179,14 @@ methods:
   name: values
   signature: values() -> ValuesView[Any]
   return:
-    description: an object providing a view on D's values
+    description: an object providing a view on the mapping's values
     types:
     - <xref:typing.ValuesView>
 attributes:
+- uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.completed_at
+  name: completed_at
+  summary: The time at which the activity completed.
+  signature: 'completed_at: datetime | None'
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.elapsed_ms
   name: elapsed_ms
   summary: The elapsed time in milliseconds for the retrieval activity.
@@ -165,9 +202,25 @@ attributes:
   name: id
   summary: The ID of the activity record. Required.
   signature: 'id: int'
+- uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.started_at
+  name: started_at
+  summary: The time at which the activity started.
+  signature: 'started_at: datetime | None'
 - uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.type
   name: type
   summary: '"searchIndex", "azureBlob",
 
-    "indexedOneLake", "web", "modelWebSummarization", and "agenticReasoning".'
+    "indexedSharePoint", "indexedOneLake", "web", "file", "indexedSql",
+
+    "modelQueryPlanning", "modelAnswerSynthesis", "modelWebSummarization", and
+
+    "agenticReasoning".'
   signature: 'type: str'
+- uid: azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord.warning
+  name: warning
+  summary: 'A warning message surfacing potential configuration issues observed during
+    the activity, such
+
+    as documents dropped due to score thresholding, token limit truncation, or timeout
+    conditions.'
+  signature: 'warning: str | None'

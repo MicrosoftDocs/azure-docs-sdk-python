@@ -3,10 +3,36 @@ uid: azure.ai.finetuningsessions.TrainingEngineError
 name: TrainingEngineError
 fullName: azure.ai.finetuningsessions.TrainingEngineError
 module: azure.ai.finetuningsessions
-summary: "The engine serving this session has died.\n\nAction: stop the training run,\
-  \ alert on-call. LoRA weights in VRAM are\nlost. Do NOT retry on the same session\
-  \ \u2014 create a new one (optionally\nfrom the last checkpoint).\n\nAdditional\
-  \ keyword arguments are forwarded to the base exception."
+summary: 'An engine error affecting training on this session.
+
+
+  For terminal `engine_dead`/`worker_crashed` errors or legacy trainer-loss
+
+  messages, resume with continual fine-tuning (CFT) in a new session created
+
+  from a completed training checkpoint. The sync SDK provides
+
+  `FineTuningSession.create_from_checkpoint`; the async SDK accepts
+
+  `from_checkpoint` in `create_session`. Restore the recipe''s dataset
+
+  cursor separately. Progress after the checkpoint is not restored. Without
+
+  a training checkpoint, restart from the base model. Do not retry training
+
+  operations on the interrupted session.
+
+
+  HTTP compatibility also uses this exception for `engine_oom` and
+
+  `engine_timeout`. These codes do not by themselves establish a terminal
+
+  interruption. Follow the service''s message; for OOM, reduce the batch size
+
+  or sequence length as advised.
+
+
+  Additional keyword arguments are forwarded to the base exception.'
 constructor:
   syntax: 'TrainingEngineError(message: str, *, session_id: str | None = None, error_code:
     str | None = None, debug_ref: str | None = None, response: Any = None, **kwargs:

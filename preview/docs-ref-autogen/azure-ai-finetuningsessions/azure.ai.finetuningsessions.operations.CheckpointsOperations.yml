@@ -38,6 +38,67 @@ methods:
     isRequired: true
   - name: api_version
     isRequired: true
+- uid: azure.ai.finetuningsessions.operations.CheckpointsOperations.download_weights
+  name: download_weights
+  summary: 'Download checkpoint files to an empty or absent local destination.
+
+
+    First check `output_path/<session_id>/<checkpoint_id>`. The checkpoint directory
+    must
+
+    be empty or absent; parent directories may contain unrelated entries.
+
+    Identifiers are used verbatim and must be single portable directory names.
+
+    Resolved session/checkpoint paths must remain inside the output root.
+
+    Prepare and validate the manifest, then stream every file with exact ETag/size
+
+    checks and nested filenames. Exclusive creation rejects symlinks/reparse points
+
+    below the resolved root. Failures retain partial output without deleting or
+
+    overwriting entries; inspect/remove it before retrying.'
+  signature: 'download_weights(session_id: str, checkpoint_id: str, output_path: str
+    | PathLike[str]) -> None'
+  parameters:
+  - name: session_id
+    description: Identifier of the session that owns the checkpoint.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: checkpoint_id
+    description: Identifier of the checkpoint within the session.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: output_path
+    description: Local output root, which may already contain other files.
+    isRequired: true
+    types:
+    - <xref:str>
+    - <xref:os.PathLike>[<xref:str>]
+  return:
+    description: None only after every advertised file is complete locally.
+    types:
+    - <xref:None>
+  exceptions:
+  - type: TypeError
+    description: If an identifier or output path has an incompatible type.
+  - type: ValueError
+    description: 'If an identifier is unsafe, a path escapes the output root,
+
+      the checkpoint directory is nonempty, or a request option is invalid.'
+  - type: OSError
+    description: If a needed directory is a file or another filesystem check fails.
+  - type: azure.ai.finetuningsessions.FineTuningSessionsError
+    description: If preparation fails.
+  - type: azure.core.exceptions.HttpResponseError
+    description: If a service request fails.
+  - type: azure.ai.finetuningsessions.MalformedResponseError
+    description: 'If preparation status, file metadata,
+
+      response headers, or streamed byte counts are invalid.'
 - uid: azure.ai.finetuningsessions.operations.CheckpointsOperations.get
   name: get
   signature: 'get(session_id: str, checkpoint_id: str, *, foundry_features: ~typing.Literal[<FoundryFeaturesOptInKeys.FINETUNING_SESSIONS_V1_PREVIEW:
