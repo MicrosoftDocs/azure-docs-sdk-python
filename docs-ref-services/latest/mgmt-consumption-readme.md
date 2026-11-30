@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-consumption, consumption
-ms.date: 07/20/2026
+ms.date: 11/30/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: consumption
