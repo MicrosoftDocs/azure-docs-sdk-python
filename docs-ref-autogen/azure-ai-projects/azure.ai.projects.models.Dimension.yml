@@ -3,8 +3,10 @@ uid: azure.ai.projects.models.Dimension
 name: Dimension
 fullName: azure.ai.projects.models.Dimension
 module: azure.ai.projects.models
-summary: "A single dimension \u2014 one independent, measurable quality dimension\
-  \ within a rubric evaluator's\nscoring blueprint."
+summary: 'One measurable criterion within a rubric. Quality criteria may use rating
+  weights; safety
+
+  criteria classify a behavior as allowed or disallowed.'
 constructor:
   syntax: 'Dimension(*args: Any, **kwargs: Any)'
 variables:
@@ -25,14 +27,36 @@ variables:
   name: description
   types:
   - <xref:str>
-- description: 'Relative weight of this dimension (1-10). The generation pipeline
-    assigns exactly
+- description: 'Safety behavior classification: true means allowed behavior and false
+    means
 
-    one dimension weight 8-10; all others use 1-6. User edits are not constrained
-    by this
+    disallowed behavior. Required on every safety criterion instead of weight. This
+    is not an
 
-    heuristic. Required.'
+    evaluation verdict. Omit for ordinary quality criteria; omission never defaults
+    a safety
+
+    criterion to false. Preserved through edits and regeneration.'
+  name: allowed
+  types:
+  - <xref:bool>
+- description: 'Optional configured weight for legacy or Likert scoring. For Likert,
+    omit every
+
+    weight for equal contribution or supply a weight for every dimension; partially
+    weighted
+
+    definitions are rejected. Boolean scoring rejects every configured weight, including
+    explicit
+
+    unit weights. No schema default is emitted.'
   name: weight
+  types:
+  - <xref:int>
+- description: 'Read-only model-suggested weight (1-10) returned for unweighted Likert
+
+    dimensions.'
+  name: generated_weight
   types:
   - <xref:int>
 - description: 'When true, the LLM judge always scores this dimension regardless of
@@ -162,6 +186,18 @@ methods:
     types:
     - <xref:typing.ValuesView>
 attributes:
+- uid: azure.ai.projects.models.Dimension.allowed
+  name: allowed
+  summary: 'true means allowed behavior and false means disallowed
+
+    behavior. Required on every safety criterion instead of weight. This is not an
+    evaluation
+
+    verdict. Omit for ordinary quality criteria; omission never defaults a safety
+    criterion to
+
+    false. Preserved through edits and regeneration.'
+  signature: 'allowed: bool | None'
 - uid: azure.ai.projects.models.Dimension.always_applicable
   name: always_applicable
   summary: 'When true, the LLM judge always scores this dimension regardless of relevance
@@ -182,6 +218,11 @@ attributes:
 
     pursues the appropriate workflow''). Required.'
   signature: 'description: str'
+- uid: azure.ai.projects.models.Dimension.generated_weight
+  name: generated_weight
+  summary: Read-only model-suggested weight (1-10) returned for unweighted Likert
+    dimensions.
+  signature: 'generated_weight: int | None'
 - uid: azure.ai.projects.models.Dimension.id
   name: id
   summary: 'Stable identifier for this dimension (snake_case, e.g., `correct_resolution`).
@@ -196,9 +237,14 @@ attributes:
   signature: 'id: str'
 - uid: azure.ai.projects.models.Dimension.weight
   name: weight
-  summary: 'Relative weight of this dimension (1-10). The generation pipeline assigns
-    exactly one dimension
+  summary: 'Optional configured weight for legacy or Likert scoring. For Likert, omit
+    every weight for
 
-    weight 8-10; all others use 1-6. User edits are not constrained by this heuristic.
-    Required.'
-  signature: 'weight: int'
+    equal contribution or supply a weight for every dimension; partially weighted
+    definitions are
+
+    rejected. Boolean scoring rejects every configured weight, including explicit
+    unit weights. No
+
+    schema default is emitted.'
+  signature: 'weight: int | None'

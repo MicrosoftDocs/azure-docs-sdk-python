@@ -7,15 +7,45 @@ summary: Caller-supplied inputs for an evaluator generation job.
 constructor:
   syntax: 'EvaluatorGenerationInputs(*args: Any, **kwargs: Any)'
 variables:
-- description: "Source materials for generation \u2014 agent descriptions, prompts,\
-    \ traces, or\ndatasets. Each entry is an `EvaluatorGenerationJobSource` variant\
-    \ discriminated by `type`.\nRequired."
+- description: 'Source materials for generation. Safety generation requires a nonempty
+    prompt
+
+    source for the objective and at least one agent or trace source for application
+    context. An
+
+    arbitrary dataset cannot replace safety application context. Ordinary generation
+    keeps its
+
+    existing supported sources. Required.'
   name: sources
   types:
   - <xref:list>[<xref:azure.ai.projects.models.EvaluatorGenerationJobSource>]
-- description: "The LLM model to use for rubric generation (e.g., 'gpt-4o'). Required\
-    \ \u2014 users must\nprovide their own model rather than relying on service-owned\
-    \ capacity. Required."
+- description: 'Generation intent. Omission preserves the existing quality path. Explicitly
+
+    select safety for safety generation and regeneration. Safety output uses Boolean
+    scoring,
+
+    allowed classifications, and two named violation metrics. Known values are: "quality"
+    and
+
+    "safety".'
+  name: category
+  types:
+  - <xref:str>
+  - <xref:azure.ai.projects.models.EvaluatorGenerationCategory>
+- description: 'The caller''s model for quality rubric generation (e.g., ''gpt-4o'').
+    Required by the
+
+    service when category is quality or omitted. Safety generation and regeneration
+    use centrally
+
+    managed red teaming simulation capacity, ignore this field when supplied, and
+    do not fall back
+
+    to caller capacity. Safety rubric scoring separately uses centrally managed red
+    teaming
+
+    evaluator capacity.'
   name: model
   types:
   - <xref:str>
@@ -69,6 +99,52 @@ variables:
   name: evaluator_description
   types:
   - <xref:str>
+- description: 'Scoring choices for the generated evaluator. For quality, supplied
+    scoring
+
+    defaults to Likert; omitted weights on first creation yield equal contribution,
+    and
+
+    regeneration preserves saved choices. Omitting scoring preserves existing quality
+    generation
+
+    behavior. Safety generation resolves omitted scoring to Boolean and rejects a
+    conflicting
+
+    supplied mode; its dimensions use allowed rather than weights and its two metric
+    results are
+
+    not combined.'
+  name: scoring
+  types:
+  - <xref:azure.ai.projects.models.RubricScoring>
+- description: 'Optional normalized Likert threshold: omission uses 0.5 for fresh
+
+    generation and inherits the saved threshold on regeneration. For ordinary Boolean
+    generation,
+
+    omit this field or set it to 1; other values are rejected and its all-pass threshold
+    is fixed
+
+    at 1. Safety generation omits this field because its two violation metrics have
+    no overall
+
+    threshold.'
+  name: pass_threshold
+  types:
+  - <xref:float>
+- description: 'Caller-approved dimensions to preserve while generating other checks.
+
+    Omission preserves prior approved dimensions on regeneration; an explicit list
+    replaces the
+
+    fixed set. Safety fixed dimensions require an explicit allowed Boolean, omit weights,
+    and
+
+    preserve classification as part of their policy meaning.'
+  name: dimensions
+  types:
+  - <xref:list>[<xref:azure.ai.projects.models.Dimension>]
 methods:
 - uid: azure.ai.projects.models.EvaluatorGenerationInputs.as_dict
   name: as_dict
@@ -184,6 +260,29 @@ methods:
     types:
     - <xref:typing.ValuesView>
 attributes:
+- uid: azure.ai.projects.models.EvaluatorGenerationInputs.category
+  name: category
+  summary: 'Generation intent. Omission preserves the existing quality path. Explicitly
+    select safety for
+
+    safety generation and regeneration. Safety output uses Boolean scoring, allowed
+
+    classifications, and two named violation metrics. Known values are: "quality"
+    and "safety".'
+  signature: 'category: str | _models.EvaluatorGenerationCategory | None'
+- uid: azure.ai.projects.models.EvaluatorGenerationInputs.dimensions
+  name: dimensions
+  summary: 'Caller-approved dimensions to preserve while generating other checks.
+    Omission preserves prior
+
+    approved dimensions on regeneration; an explicit list replaces the fixed set.
+    Safety fixed
+
+    dimensions require an explicit allowed Boolean, omit weights, and preserve classification
+    as
+
+    part of their policy meaning.'
+  signature: 'dimensions: list[''_models.Dimension''] | None'
 - uid: azure.ai.projects.models.EvaluatorGenerationInputs.evaluator_description
   name: evaluator_description
   summary: 'Optional human-friendly description for the resulting evaluator. Surfaced
@@ -240,13 +339,58 @@ attributes:
   signature: 'evaluator_name: str'
 - uid: azure.ai.projects.models.EvaluatorGenerationInputs.model
   name: model
-  summary: "The LLM model to use for rubric generation (e.g., 'gpt-4o'). Required\
-    \ \u2014 users must provide\ntheir own model rather than relying on service-owned\
-    \ capacity. Required."
-  signature: 'model: str'
+  summary: 'The caller''s model for quality rubric generation (e.g., ''gpt-4o'').
+    Required by the service when
+
+    category is quality or omitted. Safety generation and regeneration use centrally
+    managed red
+
+    teaming simulation capacity, ignore this field when supplied, and do not fall
+    back to caller
+
+    capacity. Safety rubric scoring separately uses centrally managed red teaming
+    evaluator
+
+    capacity.'
+  signature: 'model: str | None'
+- uid: azure.ai.projects.models.EvaluatorGenerationInputs.pass_threshold
+  name: pass_threshold
+  summary: 'omission uses 0.5 for fresh generation and inherits the
+
+    saved threshold on regeneration. For ordinary Boolean generation, omit this field
+    or set it to
+
+    1; other values are rejected and its all-pass threshold is fixed at 1. Safety
+    generation omits
+
+    this field because its two violation metrics have no overall threshold.'
+  signature: 'pass_threshold: float | None'
+- uid: azure.ai.projects.models.EvaluatorGenerationInputs.scoring
+  name: scoring
+  summary: 'Scoring choices for the generated evaluator. For quality, supplied scoring
+    defaults to Likert;
+
+    omitted weights on first creation yield equal contribution, and regeneration preserves
+    saved
+
+    choices. Omitting scoring preserves existing quality generation behavior. Safety
+    generation
+
+    resolves omitted scoring to Boolean and rejects a conflicting supplied mode; its
+    dimensions use
+
+    allowed rather than weights and its two metric results are not combined.'
+  signature: 'scoring: _models.RubricScoring | None'
 - uid: azure.ai.projects.models.EvaluatorGenerationInputs.sources
   name: sources
-  summary: "Source materials for generation \u2014 agent descriptions, prompts, traces,\
-    \ or datasets. Each entry\nis an `EvaluatorGenerationJobSource` variant discriminated\
-    \ by `type`. Required."
+  summary: 'Source materials for generation. Safety generation requires a nonempty
+    prompt source for the
+
+    objective and at least one agent or trace source for application context. An arbitrary
+    dataset
+
+    cannot replace safety application context. Ordinary generation keeps its existing
+    supported
+
+    sources. Required.'
   signature: 'sources: list[''_models.EvaluatorGenerationJobSource'']'

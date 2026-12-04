@@ -15,6 +15,17 @@ summary: 'In-memory provider implementing `ResponseProviderProtocol`.
   envelopes, input items, and history pointers.
 
 
+  State is partitioned by the trusted `PlatformContext.user_id_key`.
+
+  Missing context or a `None` user key selects a separate anonymous
+
+  partition for local use, never an unrestricted lookup. Empty and whitespace
+
+  keys remain distinct, matching `PlatformContext` semantics. The provider
+
+  does not authenticate callers or interpret `call_id`.
+
+
   Initialize in-memory state and an async mutation lock.'
 constructor:
   syntax: InMemoryResponseProvider()
@@ -23,7 +34,8 @@ methods:
   name: append_stream_event
   summary: Append one stream event to replay state for an existing execution.
   signature: 'async append_stream_event(response_id: str, event: StreamEventRecord,
-    *, ttl_seconds: int | None = None) -> bool'
+    *, ttl_seconds: int | None = None, context: PlatformContext | None = None) ->
+    bool'
   parameters:
   - name: response_id
     description: The unique identifier of the response to append the event to.
@@ -42,6 +54,12 @@ methods:
     types:
     - <xref:int>
     - <xref:None>
+  - name: context
+    description: Platform context for partitioning; omitted context selects anonymous
+      state.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.responses.PlatformContext> | <xref:None>
   return:
     description: '`True` if the entry was found and the event was appended, `False`
       otherwise.'
@@ -51,7 +69,7 @@ methods:
   name: create_execution
   summary: Create a new execution and replay container for `execution.response_id`.
   signature: 'async create_execution(execution: ResponseExecution, *, ttl_seconds:
-    int | None = None) -> None'
+    int | None = None, context: PlatformContext | None = None) -> None'
   parameters:
   - name: execution
     description: The execution state to store.
@@ -65,6 +83,12 @@ methods:
     types:
     - <xref:int>
     - <xref:None>
+  - name: context
+    description: Platform context for partitioning; omitted context selects anonymous
+      state.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.responses.PlatformContext> | <xref:None>
   return:
     types:
     - <xref:None>
@@ -134,13 +158,21 @@ methods:
     Removes the entry entirely from the store (unlike `delete_response`
 
     which soft-deletes).'
-  signature: 'async delete(response_id: str) -> bool'
+  signature: 'async delete(response_id: str, *, context: PlatformContext | None =
+    None) -> bool'
   parameters:
   - name: response_id
     description: The unique identifier of the response to remove.
     isRequired: true
     types:
     - <xref:str>
+  keywordOnlyParameters:
+  - name: context
+    description: Platform context for partitioning; omitted context selects anonymous
+      state.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.responses.PlatformContext> | <xref:None>
   return:
     description: '`True` if an entry was found and removed, `False` otherwise.'
     types:
@@ -174,13 +206,21 @@ methods:
 - uid: azure.ai.agentserver.responses.InMemoryResponseProvider.get_execution
   name: get_execution
   summary: Get a defensive copy of execution state for `response_id` if present.
-  signature: 'async get_execution(response_id: str) -> ResponseExecution | None'
+  signature: 'async get_execution(response_id: str, *, context: PlatformContext |
+    None = None) -> ResponseExecution | None'
   parameters:
   - name: response_id
     description: The unique identifier of the response execution to retrieve.
     isRequired: true
     types:
     - <xref:str>
+  keywordOnlyParameters:
+  - name: context
+    description: Platform context for partitioning; omitted context selects anonymous
+      state.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.responses.PlatformContext> | <xref:None>
   return:
     description: A deep copy of the execution state, or `None` if not found.
     types:
@@ -408,7 +448,8 @@ methods:
     Events older than the entry''s `replay_event_ttl_seconds` (default 600s / 10 minutes,
 
     per spec B35) are excluded from the returned list.'
-  signature: 'async get_replay_events(response_id: str) -> list[azure.ai.agentserver.responses.models.runtime.StreamEventRecord]
+  signature: 'async get_replay_events(response_id: str, *, context: PlatformContext
+    | None = None) -> list[azure.ai.agentserver.responses.models.runtime.StreamEventRecord]
     | None'
   parameters:
   - name: response_id
@@ -416,6 +457,13 @@ methods:
     isRequired: true
     types:
     - <xref:str>
+  keywordOnlyParameters:
+  - name: context
+    description: Platform context for partitioning; omitted context selects anonymous
+      state.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.responses.PlatformContext> | <xref:None>
   return:
     description: A list of deep-copied stream event records, or `None` if not found.
     types:
@@ -447,7 +495,7 @@ methods:
     description: If the response does not exist or has been deleted.
 - uid: azure.ai.agentserver.responses.InMemoryResponseProvider.purge_expired
   name: purge_expired
-  summary: Remove expired entries and return count.
+  summary: Remove expired entries across all partitions and return count.
   signature: 'async purge_expired(*, now: datetime | None = None) -> int'
   keywordOnlyParameters:
   - name: now
@@ -464,7 +512,7 @@ methods:
   name: set_cancel_requested
   summary: Mark cancellation requested and enforce lifecycle-safe cancel transitions.
   signature: 'async set_cancel_requested(response_id: str, *, ttl_seconds: int | None
-    = None) -> bool'
+    = None, context: PlatformContext | None = None) -> bool'
   parameters:
   - name: response_id
     description: The unique identifier of the response to cancel.
@@ -478,6 +526,12 @@ methods:
     types:
     - <xref:int>
     - <xref:None>
+  - name: context
+    description: Platform context for partitioning; omitted context selects anonymous
+      state.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.responses.PlatformContext> | <xref:None>
   return:
     description: '`True` if the entry was found and cancel was applied, `False` otherwise.'
     types:
@@ -489,7 +543,8 @@ methods:
   name: set_response_snapshot
   summary: Set the latest response snapshot for an existing response execution.
   signature: 'async set_response_snapshot(response_id: str, response: ResponseObject,
-    *, ttl_seconds: int | None = None) -> bool'
+    *, ttl_seconds: int | None = None, context: PlatformContext | None = None) ->
+    bool'
   parameters:
   - name: response_id
     description: The unique identifier of the response to update.
@@ -508,6 +563,12 @@ methods:
     types:
     - <xref:int>
     - <xref:None>
+  - name: context
+    description: Platform context for partitioning; omitted context selects anonymous
+      state.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.responses.PlatformContext> | <xref:None>
   return:
     description: '`True` if the entry was found and updated, `False` otherwise.'
     types:
@@ -517,7 +578,7 @@ methods:
   summary: Transition execution state while preserving lifecycle invariants.
   signature: 'async transition_execution_status(response_id: str, next_status: Literal[''queued'',
     ''in_progress'', ''completed'', ''failed'', ''cancelled'', ''incomplete''], *,
-    ttl_seconds: int | None = None) -> bool'
+    ttl_seconds: int | None = None, context: PlatformContext | None = None) -> bool'
   parameters:
   - name: response_id
     description: The unique identifier of the response execution to transition.
@@ -536,6 +597,12 @@ methods:
     types:
     - <xref:int>
     - <xref:None>
+  - name: context
+    description: Platform context for partitioning; omitted context selects anonymous
+      state.
+    defaultValue: None
+    types:
+    - <xref:azure.ai.agentserver.responses.PlatformContext> | <xref:None>
   return:
     description: '`True` if the entry was found and transitioned, `False` otherwise.'
     types:

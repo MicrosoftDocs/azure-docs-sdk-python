@@ -1,0 +1,79 @@
+### YamlMime:PythonClass
+uid: azure.storage.filedatalake.ContainerSessionProvider
+name: ContainerSessionProvider
+fullName: azure.storage.filedatalake.ContainerSessionProvider
+module: azure.storage.filedatalake
+summary: 'Creates, caches, and invalidates per-container sessions backed by a TokenCredential.
+
+
+  A single provider may be shared across multiple clients to persist the session
+
+  cache beyond the lifetime of any one of them. When no provider is supplied, each
+
+  client creates one scoped to itself.'
+constructor:
+  syntax: 'ContainerSessionProvider(service_url: str, credential: TokenCredential,
+    **kwargs: Any)'
+  parameters:
+  - name: service_url
+    description: 'The blob service endpoint. Container and blob path segments
+
+      and all query parameters are stripped.'
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: credential
+    description: The credential used to authorize CreateSession calls.
+    isRequired: true
+    types:
+    - <xref:azure.core.credentials.TokenCredential>
+  keywordOnlyParameters:
+  - name: api_version
+    description: The Storage API version to use for CreateSession.
+    types:
+    - <xref:str>
+methods:
+- uid: azure.storage.filedatalake.ContainerSessionProvider.get_session
+  name: get_session
+  summary: Return a session, creating one on a miss.
+  signature: 'get_session(request: PipelineRequest) -> Session | None'
+  parameters:
+  - name: request
+    description: The outgoing request.
+    isRequired: true
+    types:
+    - <xref:azure.core.pipeline.PipelineRequest>
+  return:
+    description: A session, or None if the caller should use bearer auth.
+    types:
+    - <xref:azure.storage.filedatalake.Session>
+    - <xref:None>
+- uid: azure.storage.filedatalake.ContainerSessionProvider.invalidate_session
+  name: invalidate_session
+  summary: Drop the cached session if it still matches the rejected one.
+  signature: 'invalidate_session(request: PipelineRequest, current: Session) -> None'
+  parameters:
+  - name: request
+    description: The rejected request.
+    isRequired: true
+    types:
+    - <xref:azure.core.pipeline.PipelineRequest>
+  - name: current
+    description: The session that was rejected.
+    isRequired: true
+    types:
+    - <xref:azure.storage.filedatalake.Session>
+- uid: azure.storage.filedatalake.ContainerSessionProvider.is_request_eligible
+  name: is_request_eligible
+  summary: Checks whether the request can be signed with a session token.
+  signature: 'is_request_eligible(request: PipelineRequest) -> bool'
+  parameters:
+  - name: request
+    description: The outgoing request.
+    isRequired: true
+    types:
+    - <xref:azure.core.pipeline.PipelineRequest>
+  return:
+    description: True if the request is valid.
+    types:
+    - <xref:bool>

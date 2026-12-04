@@ -1,0 +1,322 @@
+### YamlMime:PythonClass
+uid: azure.mgmt.horizondb.models.ClusterProperties
+name: ClusterProperties
+fullName: azure.mgmt.horizondb.models.ClusterProperties
+module: azure.mgmt.horizondb.models
+summary: Properties of a HorizonDB cluster.
+constructor:
+  syntax: 'ClusterProperties(*args: Any, **kwargs: Any)'
+variables:
+- description: 'The PostgreSQL major version used by the HorizonDB cluster. API
+
+    version 2026-10-01-preview supports versions 17 and 18. For ordinary cluster creation,
+    the
+
+    version is supplied in the request and is immutable after creation. For point-in-time
+    restore,
+
+    the service obtains the version from the source backup metadata and the request
+    must omit this
+
+    property. This API version does not support in-place PostgreSQL major-version
+    upgrades. Known
+
+    values are: "17" and "18".'
+  name: postgre_sql_version
+  types:
+  - <xref:str>
+  - <xref:azure.mgmt.horizondb.models.PostgreSqlVersion>
+- description: 'The mode used to create the cluster. When this property is omitted
+    while
+
+    creating a new cluster, the service records Create. PointInTimeRestore creates
+    a new cluster
+
+    from an available backup; pointInTimeUtc and creationSourceClusterResourceId are
+    then required,
+
+    postgreSqlVersion must be omitted because it is obtained from the backup metadata,
+    and
+
+    creationSourceClusterLocation is required when the source and target cluster locations
+    differ.
+
+    During PointInTimeRestore creation, the service ignores the requested backup.geoRedundancy
+
+    value and configures the new cluster with the same geo-redundancy setting as the
+    source
+
+    cluster. This property is immutable and is returned as creation provenance. On
+    replacement,
+
+    omission preserves the recorded value, resubmitting the same value is accepted,
+    and changing it
+
+    is rejected. Known values are: "Create" and "PointInTimeRestore".'
+  name: creation_mode
+  types:
+  - <xref:str>
+  - <xref:azure.mgmt.horizondb.models.ClusterCreateMode>
+- description: 'The requested point in time, in UTC. This property is required in
+
+    every PointInTimeRestore request. For a same-location restore, the service restores
+    the latest
+
+    backup available at or before this value. For a cross-location restore, the service
+    requires
+
+    but ignores this value and restores the latest available backup; cross-location
+    responses omit
+
+    this property. This property must be absent for other creation modes or when creationMode
+    is
+
+    omitted and can only be specified during resource creation.'
+  name: point_in_time_utc
+  types:
+  - <xref:datetime.datetime>
+- description: 'The Azure resource ID of the source HorizonDB
+
+    cluster used by the selected creation mode. This property is required for PointInTimeRestore
+
+    and other source-based creation modes, and must be absent when creationMode is
+    Create or
+
+    omitted. A source cluster does not need to have a pool to be restored, provided
+    an available
+
+    backup exists. This immutable creation-provenance value does not change after
+    creation.'
+  name: creation_source_cluster_resource_id
+  types:
+  - <xref:str>
+- description: 'The Azure location of the source HorizonDB cluster used
+
+    for point-in-time restore. This property is optional when the source and target
+    cluster
+
+    locations are the same. It is required when the source cluster location differs
+    from the target
+
+    cluster location and must identify the source cluster''s location. This property
+    must be absent
+
+    for creation modes other than PointInTimeRestore or when creationMode is omitted.
+    This
+
+    immutable creation-provenance value does not change after creation.'
+  name: creation_source_cluster_location
+  types:
+  - <xref:str>
+- description: 'The network configuration for the cluster. When this object is omitted,
+    the
+
+    service defaults it to publicAccess Disabled.'
+  name: network
+  types:
+  - <xref:azure.mgmt.horizondb.models.Network>
+- description: The backup configuration for the cluster.
+  name: backup
+  types:
+  - <xref:azure.mgmt.horizondb.models.BackupProperties>
+- description: 'The data encryption configuration for the cluster. When omitted during
+
+    initial cluster creation, the service uses SystemManaged encryption. When supplied
+    during
+
+    initial cluster creation, type is required. For PUT updates of an existing cluster,
+    type may be
+
+    omitted; if provided, it must match the existing encryption type. The encryption
+    type is
+
+    selected at cluster creation; switching between SystemManaged and AzureKeyVault
+    after creation
+
+    is not supported.'
+  name: data_encryption
+  types:
+  - <xref:azure.mgmt.horizondb.models.HorizonDbClusterDataEncryption>
+- description: 'Specifies whether AI Model Management is enabled for the cluster.
+
+    Known values are: "Enabled" and "Disabled".'
+  name: ai_model_management
+  types:
+  - <xref:str>
+  - <xref:azure.mgmt.horizondb.models.AiModelManagementStatus>
+- description: 'Current state of the cluster. Required. Known values are: "Ready",
+    "Provisioning",
+
+    "Deleting", "Inaccessible", and "Updating".'
+  name: state
+  types:
+  - <xref:str>
+  - <xref:azure.mgmt.horizondb.models.ClusterState>
+- description: 'The provisioning state of the cluster. Required. Known values are:
+
+    "Succeeded", "Failed", "Canceled", "InProgress", "Provisioning", and "Updating".'
+  name: provisioning_state
+  types:
+  - <xref:str>
+  - <xref:azure.mgmt.horizondb.models.ProvisioningState>
+- description: 'The pool currently designated to host the cluster''s read-write node.
+
+    Required.'
+  name: read_write_pool
+  types:
+  - <xref:azure.mgmt.horizondb.models.ReadWritePoolProperties>
+attributes:
+- uid: azure.mgmt.horizondb.models.ClusterProperties.ai_model_management
+  name: ai_model_management
+  summary: '"Enabled"
+
+    and "Disabled".'
+  signature: 'ai_model_management: str | _models.AiModelManagementStatus | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.backup
+  name: backup
+  summary: The backup configuration for the cluster.
+  signature: 'backup: _models.BackupProperties | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.creation_mode
+  name: creation_mode
+  summary: 'The mode used to create the cluster. When this property is omitted while
+    creating a new
+
+    cluster, the service records Create. PointInTimeRestore creates a new cluster
+    from an available
+
+    backup; pointInTimeUtc and creationSourceClusterResourceId are then required,
+    postgreSqlVersion
+
+    must be omitted because it is obtained from the backup metadata, and
+
+    creationSourceClusterLocation is required when the source and target cluster locations
+    differ.
+
+    During PointInTimeRestore creation, the service ignores the requested backup.geoRedundancy
+
+    value and configures the new cluster with the same geo-redundancy setting as the
+    source
+
+    cluster. This property is immutable and is returned as creation provenance. On
+    replacement,
+
+    omission preserves the recorded value, resubmitting the same value is accepted,
+    and changing it
+
+    is rejected. Known values are: "Create" and "PointInTimeRestore".'
+  signature: 'creation_mode: str | _models.ClusterCreateMode | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.creation_source_cluster_location
+  name: creation_source_cluster_location
+  summary: 'The Azure location of the source HorizonDB cluster used for point-in-time
+    restore. This
+
+    property is optional when the source and target cluster locations are the same.
+    It is required
+
+    when the source cluster location differs from the target cluster location and
+    must identify the
+
+    source cluster''s location. This property must be absent for creation modes other
+    than
+
+    PointInTimeRestore or when creationMode is omitted. This immutable creation-provenance
+    value
+
+    does not change after creation.'
+  signature: 'creation_source_cluster_location: str | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.creation_source_cluster_resource_id
+  name: creation_source_cluster_resource_id
+  summary: 'The Azure resource ID of the source HorizonDB cluster used by the selected
+    creation mode. This
+
+    property is required for PointInTimeRestore and other source-based creation modes,
+    and must be
+
+    absent when creationMode is Create or omitted. A source cluster does not need
+    to have a pool to
+
+    be restored, provided an available backup exists. This immutable creation-provenance
+    value does
+
+    not change after creation.'
+  signature: 'creation_source_cluster_resource_id: str | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.data_encryption
+  name: data_encryption
+  summary: 'The data encryption configuration for the cluster. When omitted during
+    initial cluster
+
+    creation, the service uses SystemManaged encryption. When supplied during initial
+    cluster
+
+    creation, type is required. For PUT updates of an existing cluster, type may be
+    omitted; if
+
+    provided, it must match the existing encryption type. The encryption type is selected
+    at
+
+    cluster creation; switching between SystemManaged and AzureKeyVault after creation
+    is not
+
+    supported.'
+  signature: 'data_encryption: _models.HorizonDbClusterDataEncryption | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.network
+  name: network
+  summary: 'The network configuration for the cluster. When this object is omitted,
+    the service defaults it
+
+    to publicAccess Disabled.'
+  signature: 'network: _models.Network | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.point_in_time_utc
+  name: point_in_time_utc
+  summary: 'The requested point in time, in UTC. This property is required in every
+    PointInTimeRestore
+
+    request. For a same-location restore, the service restores the latest backup available
+    at or
+
+    before this value. For a cross-location restore, the service requires but ignores
+    this value
+
+    and restores the latest available backup; cross-location responses omit this property.
+    This
+
+    property must be absent for other creation modes or when creationMode is omitted
+    and can only
+
+    be specified during resource creation.'
+  signature: 'point_in_time_utc: datetime | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.postgre_sql_version
+  name: postgre_sql_version
+  summary: 'The PostgreSQL major version used by the HorizonDB cluster. API version
+    2026-10-01-preview
+
+    supports versions 17 and 18. For ordinary cluster creation, the version is supplied
+    in the
+
+    request and is immutable after creation. For point-in-time restore, the service
+    obtains the
+
+    version from the source backup metadata and the request must omit this property.
+    This API
+
+    version does not support in-place PostgreSQL major-version upgrades. Known values
+    are: "17"
+
+    and "18".'
+  signature: 'postgre_sql_version: str | _models.PostgreSqlVersion | None'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.provisioning_state
+  name: provisioning_state
+  summary: '"Succeeded", "Failed",
+
+    "Canceled", "InProgress", "Provisioning", and "Updating".'
+  signature: 'provisioning_state: str | _models.ProvisioningState'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.read_write_pool
+  name: read_write_pool
+  summary: The pool currently designated to host the cluster's read-write node. Required.
+  signature: 'read_write_pool: _models.ReadWritePoolProperties'
+- uid: azure.mgmt.horizondb.models.ClusterProperties.state
+  name: state
+  summary: '"Ready", "Provisioning",
+
+    "Deleting", "Inaccessible", and "Updating".'
+  signature: 'state: str | _models.ClusterState'

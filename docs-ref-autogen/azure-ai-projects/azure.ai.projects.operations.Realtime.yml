@@ -1,0 +1,112 @@
+### YamlMime:PythonClass
+uid: azure.ai.projects.operations.Realtime
+name: Realtime
+fullName: azure.ai.projects.operations.Realtime
+module: azure.ai.projects.operations
+summary: "Connect to a voice agent through `client.voice_agents.realtime`.\n\nOpen\
+  \ a connection with <xref:azure.ai.projects.operations.Realtime.connect>:\n\n<!--\
+  \ literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\": [],\
+  \ \"backrefs\": [], \"xml:space\": \"preserve\", \"language\": \"default\", \"force\"\
+  : false, \"linenos\": false} -->\n\n````default\n\n   from azure.ai.projects import\
+  \ AIProjectClient\n   from azure.identity import DefaultAzureCredential\n\n   client\
+  \ = AIProjectClient(endpoint, DefaultAzureCredential())\n   with client.voice_agents.realtime.connect(agent_name=\"\
+  my-agent\") as conn:\n       conn.input_audio_buffer.append(audio=chunk)\n     \
+  \  conn.input_audio_buffer.commit()\n       conn.response.create()\n       for event\
+  \ in conn:\n           if event.type == RealtimeServerEventType.RESPONSE_DONE:\n\
+  \               break\n   ````"
+constructor:
+  syntax: 'Realtime(*args: Any, **kwargs: Any)'
+  parameters:
+  - name: client
+    description: The voice-agent client that supplies the project endpoint and credential.
+    isRequired: true
+    types:
+    - <xref:azure.ai.projects.operations.VoiceAgentsOperations>
+methods:
+- uid: azure.ai.projects.operations.Realtime.connect
+  name: connect
+  summary: Open a realtime WebSocket connection to a voice agent.
+  signature: 'connect(*, agent_name: str, agent_session_id: str | None = None, transport:
+    str | VoiceAgentTransport | None = None, structured_inputs: Mapping[str, Any]
+    | None = None, connection_url: str | None = None, api_version: str | None = None,
+    credential_scopes: List[str] | None = None, extra_query: Mapping[str, str] | None
+    = None, extra_headers: Mapping[str, str] | None = None, **kwargs: Any) -> RealtimeConnectionManager'
+  keywordOnlyParameters:
+  - name: agent_name
+    description: The name of the voice agent to connect to.
+    types:
+    - <xref:str>
+  - name: agent_session_id
+    description: 'An optional identifier used to correlate the voice session.
+
+      Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:None>
+  - name: transport
+    description: '`VoiceAgentTransport.WEBSOCKET` (service default) or
+
+      `VoiceAgentTransport.WEBRTC`. An explicit value overrides `extra_query`.
+
+      WebRTC requires your app to handle the peer connection, media, and SDP exchange.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:azure.ai.projects.models.VoiceAgentTransport>
+    - <xref:None>
+  - name: structured_inputs
+    description: Values for the agent's structured-input placeholders.
+    defaultValue: None
+    types:
+    - <xref:typing.Mapping>[<xref:str>, <xref:typing.Any>]
+    - <xref:None>
+  - name: connection_url
+    description: 'Full `wss://` URL that overrides the route computed
+
+      from the client endpoint. Query parameters are still appended. Default value
+      is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:None>
+  - name: api_version
+    description: 'Overrides the client''s API version for the handshake. Default
+
+      value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:None>
+  - name: credential_scopes
+    description: 'Overrides the client''s token scopes for the handshake.
+
+      Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:list>[<xref:str>]
+    - <xref:None>
+  - name: extra_query
+    description: Additional query-string parameters for the handshake.
+    defaultValue: None
+    types:
+    - <xref:typing.Mapping>[<xref:str>, <xref:str>]
+    - <xref:None>
+  - name: extra_headers
+    description: 'Additional headers for the handshake. Preview voice features
+
+      require `allow_preview=True` on the project client or an explicit
+
+      `{"Foundry-Features": "VoiceAgents=V1Preview"}` header. GA voice sessions need
+      no opt-in.'
+    defaultValue: None
+    types:
+    - <xref:typing.Mapping>[<xref:str>, <xref:str>]
+    - <xref:None>
+  return:
+    description: A context manager yielding a <xref:azure.ai.projects.operations.RealtimeConnection>.
+    types:
+    - <xref:azure.ai.projects.operations.RealtimeConnectionManager>
+  exceptions:
+  - type: TypeError
+    description: If `transport` is not a string or VoiceAgentTransport.

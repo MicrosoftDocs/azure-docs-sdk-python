@@ -33,7 +33,7 @@ constructor:
 
       listed on the <xref:azure.search.documents.ApiVersion> enum. Default value is
 
-      `ApiVersion.V2026_08_01_PREVIEW`. Note that overriding this default value may
+      `ApiVersion.V2026_11_01_PREVIEW`. Note that overriding this default value may
 
       result in unsupported behavior.'
     types:
@@ -101,44 +101,80 @@ methods:
   - type: azure.core.exceptions.HttpResponseError
 - uid: azure.search.documents.knowledgebases.KnowledgeBaseRetrievalClient.retrieve_stream
   name: retrieve_stream
-  summary: Retrieve relevant data and stream typed server-sent events.
-  signature: 'retrieve_stream(retrieval_request: KnowledgeBaseRetrievalRequest | dict[str,
-    Any] | IO[bytes], *, query_source_authorization: str | None = None, query_work_iq_source_authorization:
-    str | None = None, content_type: str = ''application/json'', **kwargs: Any) ->
-    KnowledgeBaseRetrievalStream'
+  summary: 'Retrieves relevant data from backing stores and streams progress and results
+    as server-sent
+
+    events.
+
+
+    Process the response incrementally using server-sent event framing. Each event
+    contains an
+
+    event name and a JSON-encoded data payload. The stream ends with either a
+
+    `response.completed`
+
+    event or an `error` event. OpenAPI 2.0 represents the response body as a string,
+    so generated
+
+    clients may expose the raw response without typed event parsing. Do not deserialize
+    the
+
+    complete response body as a single JSON document.'
+  signature: 'retrieve_stream(retrieval_request: KnowledgeBaseRetrievalRequest | KnowledgeBaseRetrievalRequest
+    | IO[bytes], *, query_source_authorization: str | None = None, query_work_iq_source_authorization:
+    str | None = None, **kwargs: Any) -> Stream[KnowledgeBaseRetrievalStartedEvent
+    | KnowledgeBaseActivityStartedEvent | KnowledgeBaseActivityRecord | KnowledgeBaseAnswerCompletedEvent
+    | list[azure.search.documents.knowledgebases.models._models.KnowledgeBaseReference]
+    | KnowledgeBaseStreamErrorEvent | KnowledgeBaseResponseCompletedEvent]'
   parameters:
   - name: retrieval_request
-    description: The retrieval request to process. Required.
+    description: 'The retrieval request to process. Is either a
+
+      KnowledgeBaseRetrievalRequest type or a IO[bytes] type. Required.'
     isRequired: true
     types:
     - <xref:azure.search.documents.knowledgebases.models.KnowledgeBaseRetrievalRequest>
-    - <xref:dict>
+    - <xref:azure.search.documents.knowledgebases.types.KnowledgeBaseRetrievalRequest>
     - <xref:typing.IO>[<xref:bytes>]
   keywordOnlyParameters:
   - name: query_source_authorization
-    description: 'Token identifying the user for which the query is
+    description: 'Token identifying the user for which the query is being
 
-      executed. Default value is None.'
+      executed. This token is used to enforce security restrictions on documents.
+      Default value is
+
+      None.'
     defaultValue: None
     types:
     - <xref:str>
   - name: query_work_iq_source_authorization
     description: 'User assertion token for a customer-owned Entra
 
-      app registration configured on a Work IQ knowledge source. Default value is
-      None.'
+      app registration configured on a Work IQ knowledge source. Used for on-behalf-of
+      authentication
+
+      to the Work IQ API. Default value is None.'
     defaultValue: None
     types:
     - <xref:str>
-  - name: content_type
-    description: Body parameter content type. Default value is "application/json".
-    defaultValue: application/json
-    types:
-    - <xref:str>
   return:
-    description: A stream of typed knowledge base retrieval events.
+    description: 'An instance of Stream that iterates over KnowledgeBaseRetrievalStartedEvent
+      or
+
+      KnowledgeBaseActivityStartedEvent or KnowledgeBaseActivityRecord or
+
+      KnowledgeBaseAnswerCompletedEvent or list of KnowledgeBaseReference or
+
+      KnowledgeBaseStreamErrorEvent or KnowledgeBaseResponseCompletedEvent'
     types:
-    - <xref:azure.search.documents.knowledgebases.KnowledgeBaseRetrievalStream>
+    - <xref:azure.search.documents.Stream>[<xref:azure.search.documents.knowledgebases.models.KnowledgeBaseRetrievalStartedEvent>
+    - <xref:azure.search.documents.knowledgebases.models.KnowledgeBaseActivityStartedEvent>
+    - <xref:azure.search.documents.knowledgebases.models.KnowledgeBaseActivityRecord>
+    - <xref:azure.search.documents.knowledgebases.models.KnowledgeBaseAnswerCompletedEvent>
+    - <xref:list>[<xref:azure.search.documents.knowledgebases.models.KnowledgeBaseReference>]
+    - <xref:azure.search.documents.knowledgebases.models.KnowledgeBaseStreamErrorEvent>
+    - <xref:azure.search.documents.knowledgebases.models.KnowledgeBaseResponseCompletedEvent>]
   exceptions:
   - type: azure.core.exceptions.HttpResponseError
 - uid: azure.search.documents.knowledgebases.KnowledgeBaseRetrievalClient.send_request

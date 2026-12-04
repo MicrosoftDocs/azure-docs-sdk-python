@@ -3,18 +3,32 @@ uid: azure.ai.projects.models.VoiceAgentInputTranscription
 name: VoiceAgentInputTranscription
 fullName: azure.ai.projects.models.VoiceAgentInputTranscription
 module: azure.ai.projects.models
-summary: 'Asynchronous input-audio transcription configuration. Extends the OpenAI
-  Realtime transcription
+summary: 'Settings for transcribing input audio, including the transcription model,
+  Custom Speech
 
-  options with the Azure and MAI transcription models, custom speech models, and phrase
-  hints.'
+  deployments, and phrase hints. When `model` is `azure-speech-streaming`, transcription
+  is
+
+  supported for cascaded text-model conversations only (not realtime speech-to-speech
+  models),
+
+  requires a nonempty `language` such as `en-US` (comma-separated locales are supported),
+  and
+
+  supports `custom_speech`, `phrase_list`, and `profanity_filter`.'
 constructor:
   syntax: 'VoiceAgentInputTranscription(*args: Any, **kwargs: Any)'
 variables:
 - description: 'The language of the input audio. Supplying the input language in [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)
     (e.g. `en`) format will improve
 
-    accuracy and latency.'
+    accuracy and latency. Optional for other transcription models; required and must
+    be nonempty
+
+    when `model` is `azure-speech-streaming` (such as `en-US`; comma-separated locales
+    are
+
+    supported).'
   name: language
   types:
   - <xref:str>
@@ -35,15 +49,16 @@ variables:
 - description: 'An optional text to guide the model''s style or continue a previous
     audio segment.
 
-    For `whisper-1`, the [prompt is a list of keywords](/docs/guides/speech-to-text#prompting).
+    For `whisper-1`, the [prompt is a list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
+    For
 
-    For `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the prompt
-    is a
+    `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the prompt
+    is a free
 
-    free text string, for example "expect words related to technology". Prompt is
-    not supported
+    text string, for example "expect words related to technology". Prompt is not supported
+    with
 
-    with `gpt-realtime-whisper` in GA Realtime sessions.'
+    `gpt-realtime-whisper` in GA Realtime sessions.'
   name: prompt
   types:
   - <xref:str>
@@ -66,11 +81,20 @@ variables:
 - description: 'The transcription model identifier. Configure customer custom speech
     deployments
 
-    in `custom_speech`. Required. Known values are: "whisper-1", "gpt-realtime-whisper",
+    in `custom_speech`. `azure-speech-streaming` is for cascaded text-model conversations
+    only
+
+    (not realtime speech-to-speech models), requires a nonempty `language` such as
+    `en-US`
+
+    (comma-separated locales are supported), and supports `custom_speech`, `phrase_list`,
+    and
+
+    `profanity_filter`. Required. Known values are: "whisper-1", "gpt-realtime-whisper",
 
     "gpt-4o-transcribe", "gpt-4o-mini-transcribe", "gpt-4o-transcribe-diarize", "gpt-transcribe",
 
-    "gpt-live-transcribe", "mai-transcribe", and "azure-speech".'
+    "gpt-live-transcribe", "mai-transcribe", "azure-speech", and "azure-speech-streaming".'
   name: model
   types:
   - <xref:str>
@@ -84,6 +108,32 @@ variables:
   name: phrase_list
   types:
   - <xref:list>[<xref:str>]
+- description: 'Controls how profanity is handled in input transcripts. Supported
+    only
+
+    with managed Azure Speech (`azure-speech` and `azure-speech-streaming`), including
+    Custom
+
+    Speech. Set this property before the session starts. If omitted, the transcription
+    provider''s
+
+    default applies. You cannot change the mode during a session. Filtering affects
+    transcript
+
+    events and the text sent to cascaded models. It does not change input audio, voice
+    activity
+
+    detection, or assistant speech; audio-native models still receive the original
+    audio. Mandatory
+
+    service masking policies apply even when you select `unfiltered`. Known values
+    are: "masked",
+
+    "unfiltered", and "removed".'
+  name: profanity_filter
+  types:
+  - <xref:str>
+  - <xref:azure.ai.projects.models.VoiceAgentProfanityFilterMode>
 methods:
 - uid: azure.ai.projects.models.VoiceAgentInputTranscription.as_dict
   name: as_dict
@@ -228,7 +278,13 @@ attributes:
   summary: 'The language of the input audio. Supplying the input language in [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)
     (e.g. `en`) format will improve
 
-    accuracy and latency.'
+    accuracy and latency. Optional for other transcription models; required and must
+    be nonempty
+
+    when `model` is `azure-speech-streaming` (such as `en-US`; comma-separated locales
+    are
+
+    supported).'
   signature: 'language: str | None'
 - uid: azure.ai.projects.models.VoiceAgentInputTranscription.languages
   name: languages
@@ -242,22 +298,57 @@ attributes:
   summary: 'The transcription model identifier. Configure customer custom speech deployments
     in
 
-    `custom_speech`. Required. Known values are: "whisper-1", "gpt-realtime-whisper",
+    `custom_speech`. `azure-speech-streaming` is for cascaded text-model conversations
+    only
+
+    (not realtime speech-to-speech models), requires a nonempty `language` such as
+    `en-US`
+
+    (comma-separated locales are supported), and supports `custom_speech`, `phrase_list`,
+    and
+
+    `profanity_filter`. Required. Known values are: "whisper-1", "gpt-realtime-whisper",
 
     "gpt-4o-transcribe", "gpt-4o-mini-transcribe", "gpt-4o-transcribe-diarize",
 
-    "gpt-transcribe", "gpt-live-transcribe", "mai-transcribe", and "azure-speech".'
+    "gpt-transcribe", "gpt-live-transcribe", "mai-transcribe", "azure-speech", and
+
+    "azure-speech-streaming".'
   signature: 'model: str | _models.VoiceAgentInputTranscriptionModel'
 - uid: azure.ai.projects.models.VoiceAgentInputTranscription.phrase_list
   name: phrase_list
   summary: Optional phrase hints that bias recognition toward domain terms.
   signature: 'phrase_list: list[str] | None'
+- uid: azure.ai.projects.models.VoiceAgentInputTranscription.profanity_filter
+  name: profanity_filter
+  summary: 'Controls how profanity is handled in input transcripts. Supported only
+    with managed Azure
+
+    Speech (`azure-speech` and `azure-speech-streaming`), including Custom Speech.
+    Set this
+
+    property before the session starts. If omitted, the transcription provider''s
+    default applies.
+
+    You cannot change the mode during a session. Filtering affects transcript events
+    and the text
+
+    sent to cascaded models. It does not change input audio, voice activity detection,
+    or assistant
+
+    speech; audio-native models still receive the original audio. Mandatory service
+    masking
+
+    policies apply even when you select `unfiltered`. Known values are: "masked",
+
+    "unfiltered", and "removed".'
+  signature: 'profanity_filter: str | _models.VoiceAgentProfanityFilterMode | None'
 - uid: azure.ai.projects.models.VoiceAgentInputTranscription.prompt
   name: prompt
   summary: 'An optional text to guide the model''s style or continue a previous audio
     segment. For
 
-    `whisper-1`, the [prompt is a list of keywords](/docs/guides/speech-to-text#prompting).
+    `whisper-1`, the [prompt is a list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
     For
 
     `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the prompt

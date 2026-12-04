@@ -6,35 +6,25 @@ module: azure.batch
 summary: BatchClient.
 constructor:
   syntax: 'BatchClient(endpoint: str, credential: AzureNamedKeyCredential | TokenCredential,
-    **kwargs)'
+    *, api_version: str | None = ''2026-10-01'', **kwargs)'
   parameters:
   - name: endpoint
-    description: HTTP or HTTPS endpoint for the Web PubSub service instance.
+    description: The Azure Batch account endpoint.
     isRequired: true
     types:
     - <xref:str>
-  - name: hub
-    description: 'Target hub name, which should start with alphabetic characters and
-      only contain
-
-      alpha-numeric characters or underscore.'
-    isRequired: true
-    types:
-    - <xref:str>
-  - name: credentials
-    description: Credential needed for the client to connect to Azure.
-    isRequired: true
-    types:
-    - <xref:azure.identity.ClientSecretCredential>, <xref:azure.core.credentials.AzureNamedKeyCredential>
-    - <xref:azure.identity.TokenCredentials>
   - name: credential
+    description: The token or Shared Key credential used to authenticate requests.
     isRequired: true
+    types:
+    - <xref:azure.core.credentials.TokenCredential>
+    - <xref:azure.core.credentials.AzureNamedKeyCredential>
   keywordOnlyParameters:
   - name: api_version
-    description: 'Api Version. The default value is "2021-10-01". Note that overriding
-      this
+    description: 'The service API version. Defaults to `2026-10-01`.
 
-      default value may result in unsupported behavior.'
+      Overriding it may result in unsupported behavior.'
+    defaultValue: '2026-10-01'
     types:
     - <xref:str>
 methods:
@@ -63,7 +53,7 @@ methods:
       is None.
     defaultValue: None
     types:
-    - <xref:azure.batch.models._models.BatchNodeDeallocateOptions>
+    - <xref:azure.batch.models.BatchNodeDeallocateOptions>
   keywordOnlyParameters:
   - name: service_timeout
     description: 'The maximum time that the server can spend processing the initial
@@ -636,7 +626,7 @@ methods:
       is None.
     defaultValue: None
     types:
-    - <xref:azure.batch.models._models.BatchNodeRebootOptions>
+    - <xref:azure.batch.models.BatchNodeRebootOptions>
   keywordOnlyParameters:
   - name: service_timeout
     description: 'The maximum time that the server can spend processing the initial
@@ -703,7 +693,7 @@ methods:
       is None.
     defaultValue: None
     types:
-    - <xref:azure.batch.models._models.BatchNodeReimageOptions>
+    - <xref:azure.batch.models.BatchNodeReimageOptions>
   keywordOnlyParameters:
   - name: service_timeout
     description: 'The maximum time that the server can spend processing the initial
@@ -1124,7 +1114,7 @@ methods:
     description: The options to use for terminating the Job. Default value is None.
     defaultValue: None
     types:
-    - <xref:azure.batch.models._models.BatchJobTerminateOptions>
+    - <xref:azure.batch.models.BatchJobTerminateOptions>
   keywordOnlyParameters:
   - name: service_timeout
     description: 'The maximum time that the server can spend processing the initial
@@ -1327,8 +1317,8 @@ methods:
     information
 
     may appear in telemetry logs accessible to Microsoft Support engineers.'
-  signature: 'create_job(job: BatchJobCreateOptions, *, service_timeout: int | None
-    = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
+  signature: 'create_job(job: BatchJobCreateOptions, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
   parameters:
   - name: job
     description: The Job to be created. Required.
@@ -1346,7 +1336,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1370,7 +1360,7 @@ methods:
 
     Creates a Job Schedule to the specified Account.'
   signature: 'create_job_schedule(job_schedule: BatchJobScheduleCreateOptions, *,
-    service_timeout: int | None = None, ocp_date: datetime | None = None, **kwargs:
+    service_timeout: timedelta | None = None, ocp_date: datetime | None = None, **kwargs:
     Any) -> None'
   parameters:
   - name: job_schedule
@@ -1389,7 +1379,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1421,8 +1411,8 @@ methods:
 
     [https://learn.microsoft.com/azure/batch/pool-endpoint-configuration](https://learn.microsoft.com/azure/batch/pool-endpoint-configuration).'
   signature: 'create_node_user(pool_id: str, node_id: str, user: BatchNodeUserCreateOptions,
-    *, service_timeout: int | None = None, ocp_date: datetime | None = None, **kwargs:
-    Any) -> None'
+    *, service_timeout: timedelta | None = None, ocp_date: datetime | None = None,
+    **kwargs: Any) -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -1451,7 +1441,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1478,8 +1468,8 @@ methods:
 
     names. This information may appear in telemetry logs accessible to Microsoft Support
     engineers.'
-  signature: 'create_pool(pool: BatchPoolCreateOptions, *, service_timeout: int |
-    None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
+  signature: 'create_pool(pool: BatchPoolCreateOptions, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
   parameters:
   - name: pool
     description: The Pool to be created. Required.
@@ -1497,7 +1487,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1527,7 +1517,7 @@ methods:
 
     whatever state it was in at that time.'
   signature: 'create_task(job_id: str, task: BatchTaskCreateOptions, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
+    timedelta | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
   parameters:
   - name: job_id
     description: The ID of the Job to which the Task is to be created. Required.
@@ -1550,7 +1540,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1607,8 +1597,8 @@ methods:
 
     it was in at that time.'
   signature: 'create_task_collection(job_id: str, task_collection: BatchTaskGroup,
-    *, service_timeout: int | None = None, ocp_date: datetime | None = None, **kwargs:
-    Any) -> BatchCreateTaskCollectionResult'
+    *, service_timeout: timedelta | None = None, ocp_date: datetime | None = None,
+    **kwargs: Any) -> BatchCreateTaskCollectionResult'
   parameters:
   - name: job_id
     description: The ID of the Job to which the Task collection is to be added. Required.
@@ -1631,7 +1621,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1696,7 +1686,7 @@ methods:
     description: The Tasks to be added. Required.
     isRequired: true
     types:
-    - <xref:azure.batch.models.BatchTaskAddCollectionResult>
+    - <xref:list>[<xref:azure.batch.models.BatchTaskCreateOptions>]
   keywordOnlyParameters:
   - name: max_concurrency
     description: 'number of threads to use in parallel when adding tasks. If specified
@@ -1730,12 +1720,11 @@ methods:
     types:
     - <xref:datetime.datetime>
   return:
-    description: BatchTaskAddCollectionResult. The BatchTaskAddCollectionResult is
-      compatible with MutableMapping
+    description: The aggregated results of submitting the tasks.
     types:
-    - <xref:azure.batch.models.BatchTaskAddCollectionResult>
+    - <xref:azure.batch.models.BatchCreateTaskCollectionResult>
   exceptions:
-  - type: azure.batch.custom.CreateTasksError
+  - type: azure.batch.models.CreateTasksError
 - uid: azure.batch.BatchClient.delete_node_file
   name: delete_node_file
   summary: 'Deletes the specified file from the Compute Node.
@@ -1743,8 +1732,8 @@ methods:
 
     Deletes the specified file from the Compute Node.'
   signature: 'delete_node_file(pool_id: str, node_id: str, file_path: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, recursive: bool | None =
-    None, **kwargs: Any) -> None'
+    timedelta | None = None, ocp_date: datetime | None = None, recursive: bool | None
+    = None, **kwargs: Any) -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -1772,7 +1761,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1817,7 +1806,7 @@ methods:
 
     [https://learn.microsoft.com/azure/batch/pool-endpoint-configuration](https://learn.microsoft.com/azure/batch/pool-endpoint-configuration).'
   signature: 'delete_node_user(pool_id: str, node_id: str, user_name: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
+    timedelta | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -1846,7 +1835,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1878,10 +1867,10 @@ methods:
     are then deleted
 
     asynchronously in the background.'
-  signature: 'delete_task(job_id: str, task_id: str, *, service_timeout: int | None
-    = None, ocp_date: datetime | None = None, if_modified_since: datetime | None =
-    None, if_unmodified_since: datetime | None = None, etag: str | None = None, match_condition:
-    MatchConditions | None = None, **kwargs: Any) -> None'
+  signature: 'delete_task(job_id: str, task_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, if_modified_since: datetime |
+    None = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
+    match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
   parameters:
   - name: job_id
     description: The ID of the Job from which to delete the Task. Required.
@@ -1904,7 +1893,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -1965,8 +1954,8 @@ methods:
 
     Deletes the specified Task file from the Compute Node where the Task ran.'
   signature: 'delete_task_file(job_id: str, task_id: str, file_path: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, recursive: bool | None =
-    None, **kwargs: Any) -> None'
+    timedelta | None = None, ocp_date: datetime | None = None, recursive: bool | None
+    = None, **kwargs: Any) -> None'
   parameters:
   - name: job_id
     description: The ID of the Job that contains the Task. Required.
@@ -1994,7 +1983,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2030,9 +2019,9 @@ methods:
 
 
     No new Jobs will be created until the Job Schedule is enabled again.'
-  signature: 'disable_job_schedule(job_schedule_id: str, *, service_timeout: int |
-    None = None, ocp_date: datetime | None = None, if_modified_since: datetime | None
-    = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
+  signature: 'disable_job_schedule(job_schedule_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, if_modified_since: datetime |
+    None = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
     match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
   parameters:
   - name: job_schedule_id
@@ -2051,7 +2040,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2115,8 +2104,8 @@ methods:
 
     enabled.'
   signature: 'disable_node_scheduling(pool_id: str, node_id: str, options: BatchNodeDisableSchedulingOptions
-    | None = None, *, service_timeout: int | None = None, ocp_date: datetime | None
-    = None, **kwargs: Any) -> None'
+    | None = None, *, service_timeout: timedelta | None = None, ocp_date: datetime
+    | None = None, **kwargs: Any) -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -2149,7 +2138,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2172,8 +2161,8 @@ methods:
 
 
     Disables automatic scaling for a Pool.'
-  signature: 'disable_pool_auto_scale(pool_id: str, *, service_timeout: int | None
-    = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
+  signature: 'disable_pool_auto_scale(pool_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool on which to disable automatic scaling. Required.
@@ -2191,7 +2180,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2212,9 +2201,9 @@ methods:
   name: download_node_file
   summary: Returns the content of the specified Compute Node file.
   signature: 'download_node_file(pool_id: str, node_id: str, file_path: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, if_modified_since: datetime
-    | None = None, if_unmodified_since: datetime | None = None, ocp_range: str | None
-    = None, **kwargs: Any) -> Iterator[bytes]'
+    int | timedelta | None = None, ocp_date: datetime | None = None, if_modified_since:
+    datetime | None = None, if_unmodified_since: datetime | None = None, ocp_range:
+    str | None = None, **kwargs: Any) -> Iterator[bytes]'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -2295,9 +2284,9 @@ methods:
   name: download_task_file
   summary: Returns the content of the specified Task file.
   signature: 'download_task_file(job_id: str, task_id: str, file_path: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, if_modified_since: datetime
-    | None = None, if_unmodified_since: datetime | None = None, ocp_range: str | None
-    = None, **kwargs: Any) -> Iterator[bytes]'
+    int | timedelta | None = None, ocp_date: datetime | None = None, if_modified_since:
+    datetime | None = None, if_unmodified_since: datetime | None = None, ocp_range:
+    str | None = None, **kwargs: Any) -> Iterator[bytes]'
   parameters:
   - name: job_id
     description: The ID of the Job that contains the Task. Required.
@@ -2379,9 +2368,9 @@ methods:
 
 
     Enables a Job Schedule.'
-  signature: 'enable_job_schedule(job_schedule_id: str, *, service_timeout: int |
-    None = None, ocp_date: datetime | None = None, if_modified_since: datetime | None
-    = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
+  signature: 'enable_job_schedule(job_schedule_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, if_modified_since: datetime |
+    None = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
     match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
   parameters:
   - name: job_schedule_id
@@ -2400,7 +2389,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2464,7 +2453,7 @@ methods:
 
     disabled.'
   signature: 'enable_node_scheduling(pool_id: str, node_id: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
+    timedelta | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -2489,7 +2478,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2525,10 +2514,10 @@ methods:
 
     the same Pool more than once every 30 seconds.'
   signature: 'enable_pool_auto_scale(pool_id: str, enable_auto_scale_options: BatchPoolEnableAutoScaleOptions,
-    *, service_timeout: int | None = None, ocp_date: datetime | None = None, if_modified_since:
-    datetime | None = None, if_unmodified_since: datetime | None = None, etag: str
-    | None = None, match_condition: MatchConditions | None = None, **kwargs: Any)
-    -> None'
+    *, service_timeout: timedelta | None = None, ocp_date: datetime | None = None,
+    if_modified_since: datetime | None = None, if_unmodified_since: datetime | None
+    = None, etag: str | None = None, match_condition: MatchConditions | None = None,
+    **kwargs: Any) -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool to get. Required.
@@ -2551,7 +2540,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2618,8 +2607,8 @@ methods:
 
     evaluate a formula.'
   signature: 'evaluate_pool_auto_scale(pool_id: str, evaluate_auto_scale_options:
-    BatchPoolEvaluateAutoScaleOptions, *, service_timeout: int | None = None, ocp_date:
-    datetime | None = None, **kwargs: Any) -> AutoScaleRun'
+    BatchPoolEvaluateAutoScaleOptions, *, service_timeout: timedelta | None = None,
+    ocp_date: datetime | None = None, **kwargs: Any) -> AutoScaleRun'
   parameters:
   - name: pool_id
     description: 'The ID of the Pool on which to evaluate the automatic scaling formula.
@@ -2646,7 +2635,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2678,8 +2667,8 @@ methods:
     Azure portal or
 
     the Azure Resource Manager API.'
-  signature: 'get_application(application_id: str, *, service_timeout: int | None
-    = None, ocp_date: datetime | None = None, **kwargs: Any) -> BatchApplication'
+  signature: 'get_application(application_id: str, *, service_timeout: timedelta |
+    None = None, ocp_date: datetime | None = None, **kwargs: Any) -> BatchApplication'
   parameters:
   - name: application_id
     description: The ID of the Application. Required.
@@ -2697,7 +2686,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2720,7 +2709,7 @@ methods:
 
 
     Gets information about the specified Job.'
-  signature: 'get_job(job_id: str, *, service_timeout: int | None = None, ocp_date:
+  signature: 'get_job(job_id: str, *, service_timeout: timedelta | None = None, ocp_date:
     datetime | None = None, if_modified_since: datetime | None = None, if_unmodified_since:
     datetime | None = None, select: list[str] | None = None, expand: list[str] | None
     = None, etag: str | None = None, match_condition: MatchConditions | None = None,
@@ -2742,7 +2731,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2809,10 +2798,10 @@ methods:
 - uid: azure.batch.BatchClient.get_job_schedule
   name: get_job_schedule
   summary: Gets information about the specified Job Schedule.
-  signature: 'get_job_schedule(job_schedule_id: str, *, service_timeout: int | None
-    = None, ocp_date: datetime | None = None, if_modified_since: datetime | None =
-    None, if_unmodified_since: datetime | None = None, select: list[str] | None =
-    None, expand: list[str] | None = None, etag: str | None = None, match_condition:
+  signature: 'get_job_schedule(job_schedule_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, if_modified_since: datetime |
+    None = None, if_unmodified_since: datetime | None = None, select: list[str] |
+    None = None, expand: list[str] | None = None, etag: str | None = None, match_condition:
     MatchConditions | None = None, **kwargs: Any) -> BatchJobSchedule'
   parameters:
   - name: job_schedule_id
@@ -2831,7 +2820,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2910,8 +2899,8 @@ methods:
     task counts, use
 
     a list query.'
-  signature: 'get_job_task_counts(job_id: str, *, service_timeout: int | None = None,
-    ocp_date: datetime | None = None, **kwargs: Any) -> BatchTaskCountsResult'
+  signature: 'get_job_task_counts(job_id: str, *, service_timeout: timedelta | None
+    = None, ocp_date: datetime | None = None, **kwargs: Any) -> BatchTaskCountsResult'
   parameters:
   - name: job_id
     description: The ID of the Job. Required.
@@ -2929,7 +2918,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -2953,9 +2942,9 @@ methods:
 
 
     Gets information about the specified Compute Node.'
-  signature: 'get_node(pool_id: str, node_id: str, *, service_timeout: int | None
-    = None, ocp_date: datetime | None = None, select: list[str] | None = None, **kwargs:
-    Any) -> BatchNode'
+  signature: 'get_node(pool_id: str, node_id: str, *, service_timeout: timedelta |
+    None = None, ocp_date: datetime | None = None, select: list[str] | None = None,
+    **kwargs: Any) -> BatchNode'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -2979,7 +2968,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3008,8 +2997,8 @@ methods:
 
     Gets information about the specified Compute Node Extension.'
   signature: 'get_node_extension(pool_id: str, node_id: str, extension_name: str,
-    *, service_timeout: int | None = None, ocp_date: datetime | None = None, select:
-    list[str] | None = None, **kwargs: Any) -> BatchNodeVMExtension'
+    *, service_timeout: timedelta | None = None, ocp_date: datetime | None = None,
+    select: list[str] | None = None, **kwargs: Any) -> BatchNodeVMExtension'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -3039,7 +3028,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3148,7 +3137,7 @@ methods:
 
     information, see [https://learn.microsoft.com/azure/batch/pool-endpoint-configuration](https://learn.microsoft.com/azure/batch/pool-endpoint-configuration).'
   signature: 'get_node_remote_login_settings(pool_id: str, node_id: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> BatchNodeRemoteLoginSettings'
+    timedelta | None = None, ocp_date: datetime | None = None, **kwargs: Any) -> BatchNodeRemoteLoginSettings'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -3174,7 +3163,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3197,8 +3186,8 @@ methods:
 - uid: azure.batch.BatchClient.get_pool
   name: get_pool
   summary: Gets information about the specified Pool.
-  signature: 'get_pool(pool_id: str, *, service_timeout: int | None = None, ocp_date:
-    datetime | None = None, if_modified_since: datetime | None = None, if_unmodified_since:
+  signature: 'get_pool(pool_id: str, *, service_timeout: timedelta | None = None,
+    ocp_date: datetime | None = None, if_modified_since: datetime | None = None, if_unmodified_since:
     datetime | None = None, select: list[str] | None = None, expand: list[str] | None
     = None, etag: str | None = None, match_condition: MatchConditions | None = None,
     **kwargs: Any) -> BatchPool'
@@ -3219,7 +3208,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3292,11 +3281,11 @@ methods:
     refer to
 
     the primary Task. Use the list subtasks API to retrieve information about subtasks.'
-  signature: 'get_task(job_id: str, task_id: str, *, service_timeout: int | None =
-    None, ocp_date: datetime | None = None, if_modified_since: datetime | None = None,
-    if_unmodified_since: datetime | None = None, select: list[str] | None = None,
-    expand: list[str] | None = None, etag: str | None = None, match_condition: MatchConditions
-    | None = None, **kwargs: Any) -> BatchTask'
+  signature: 'get_task(job_id: str, task_id: str, *, service_timeout: timedelta |
+    None = None, ocp_date: datetime | None = None, if_modified_since: datetime | None
+    = None, if_unmodified_since: datetime | None = None, select: list[str] | None
+    = None, expand: list[str] | None = None, etag: str | None = None, match_condition:
+    MatchConditions | None = None, **kwargs: Any) -> BatchTask'
   parameters:
   - name: job_id
     description: The ID of the Job that contains the Task. Required.
@@ -3319,7 +3308,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3461,9 +3450,9 @@ methods:
 
 
     Checks the specified Job Schedule exists.'
-  signature: 'job_schedule_exists(job_schedule_id: str, *, service_timeout: int |
-    None = None, ocp_date: datetime | None = None, if_modified_since: datetime | None
-    = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
+  signature: 'job_schedule_exists(job_schedule_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, if_modified_since: datetime |
+    None = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
     match_condition: MatchConditions | None = None, **kwargs: Any) -> bool'
   parameters:
   - name: job_schedule_id
@@ -3482,7 +3471,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3551,8 +3540,8 @@ methods:
     Azure portal or
 
     the Azure Resource Manager API.'
-  signature: 'list_applications(*, service_timeout: int | None = None, ocp_date: datetime
-    | None = None, max_results: int | None = None, **kwargs: Any) -> ItemPaged[BatchApplication]'
+  signature: 'list_applications(*, service_timeout: timedelta | None = None, ocp_date:
+    datetime | None = None, max_results: int | None = None, **kwargs: Any) -> ItemPaged[BatchApplication]'
   keywordOnlyParameters:
   - name: service_timeout
     description: 'The maximum time that the server can spend processing the request,
@@ -3564,7 +3553,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3611,9 +3600,9 @@ methods:
 
     JobPreparationTaskNotSpecified.'
   signature: 'list_job_preparation_and_release_task_status(job_id: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, max_results: int | None =
-    None, filter: str | None = None, select: list[str] | None = None, **kwargs: Any)
-    -> ItemPaged[BatchJobPreparationAndReleaseTaskStatus]'
+    timedelta | None = None, ocp_date: datetime | None = None, max_results: int |
+    None = None, filter: str | None = None, select: list[str] | None = None, **kwargs:
+    Any) -> ItemPaged[BatchJobPreparationAndReleaseTaskStatus]'
   parameters:
   - name: job_id
     description: The ID of the Job. Required.
@@ -3631,7 +3620,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3677,7 +3666,7 @@ methods:
 
 
     Lists all of the Job Schedules in the specified Account.'
-  signature: 'list_job_schedules(*, service_timeout: int | None = None, ocp_date:
+  signature: 'list_job_schedules(*, service_timeout: timedelta | None = None, ocp_date:
     datetime | None = None, max_results: int | None = None, filter: str | None = None,
     select: list[str] | None = None, expand: list[str] | None = None, **kwargs: Any)
     -> ItemPaged[BatchJobSchedule]'
@@ -3692,7 +3681,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3743,7 +3732,7 @@ methods:
 
 
     Lists all of the Jobs in the specified Account.'
-  signature: 'list_jobs(*, service_timeout: int | None = None, ocp_date: datetime
+  signature: 'list_jobs(*, service_timeout: timedelta | None = None, ocp_date: datetime
     | None = None, max_results: int | None = None, filter: str | None = None, select:
     list[str] | None = None, expand: list[str] | None = None, **kwargs: Any) -> ItemPaged[BatchJob]'
   keywordOnlyParameters:
@@ -3757,7 +3746,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3809,7 +3798,7 @@ methods:
 
 
     Lists the Jobs that have been created under the specified Job Schedule.'
-  signature: 'list_jobs_from_schedule(job_schedule_id: str, *, service_timeout: int
+  signature: 'list_jobs_from_schedule(job_schedule_id: str, *, service_timeout: timedelta
     | None = None, ocp_date: datetime | None = None, max_results: int | None = None,
     filter: str | None = None, select: list[str] | None = None, expand: list[str]
     | None = None, **kwargs: Any) -> ItemPaged[BatchJob]'
@@ -3833,7 +3822,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3885,8 +3874,8 @@ methods:
 
     Lists the Compute Nodes Extensions in the specified Pool.'
   signature: 'list_node_extensions(pool_id: str, node_id: str, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, max_results: int | None =
-    None, select: list[str] | None = None, **kwargs: Any) -> ItemPaged[BatchNodeVMExtension]'
+    timedelta | None = None, ocp_date: datetime | None = None, max_results: int |
+    None = None, select: list[str] | None = None, **kwargs: Any) -> ItemPaged[BatchNodeVMExtension]'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains Compute Node. Required.
@@ -3909,7 +3898,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -3945,7 +3934,7 @@ methods:
 
 
     Lists all of the files in Task directories on the specified Compute Node.'
-  signature: 'list_node_files(pool_id: str, node_id: str, *, service_timeout: int
+  signature: 'list_node_files(pool_id: str, node_id: str, *, service_timeout: timedelta
     | None = None, ocp_date: datetime | None = None, max_results: int | None = None,
     filter: str | None = None, recursive: bool | None = None, **kwargs: Any) -> ItemPaged[BatchNodeFile]'
   parameters:
@@ -3970,7 +3959,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4016,9 +4005,9 @@ methods:
 
 
     Lists the Compute Nodes in the specified Pool.'
-  signature: 'list_nodes(pool_id: str, *, service_timeout: int | None = None, ocp_date:
-    datetime | None = None, max_results: int | None = None, filter: str | None = None,
-    select: list[str] | None = None, **kwargs: Any) -> ItemPaged[BatchNode]'
+  signature: 'list_nodes(pool_id: str, *, service_timeout: timedelta | None = None,
+    ocp_date: datetime | None = None, max_results: int | None = None, filter: str
+    | None = None, select: list[str] | None = None, **kwargs: Any) -> ItemPaged[BatchNode]'
   parameters:
   - name: pool_id
     description: The ID of the Pool from which you want to list Compute Nodes. Required.
@@ -4036,7 +4025,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4082,7 +4071,7 @@ methods:
     that the numbers returned
 
     may not always be up to date. If you need exact node counts, use a list query.'
-  signature: 'list_pool_node_counts(*, service_timeout: int | None = None, ocp_date:
+  signature: 'list_pool_node_counts(*, service_timeout: timedelta | None = None, ocp_date:
     datetime | None = None, max_results: int | None = None, filter: str | None = None,
     **kwargs: Any) -> ItemPaged[BatchPoolNodeCounts]'
   keywordOnlyParameters:
@@ -4096,7 +4085,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4131,109 +4120,13 @@ methods:
     - <xref:azure.core.paging.ItemPaged>[<xref:azure.batch.models.BatchPoolNodeCounts>]
   exceptions:
   - type: azure.core.exceptions.HttpResponseError
-- uid: azure.batch.BatchClient.list_pool_usage_metrics
-  name: list_pool_usage_metrics
-  summary: 'Lists the usage metrics, aggregated by Pool across individual time intervals,
-    for the specified
-
-    Account.
-
-
-    If you do not specify a $filter clause including a poolId, the response includes
-    all Pools that
-
-    existed in the Account in the time range of the returned aggregation intervals.
-    If you do not
-
-    specify a $filter clause including a startTime or endTime these filters default
-    to the start
-
-    and end times of the last aggregation interval currently available; that is, only
-    the last
-
-    aggregation interval is returned.'
-  signature: 'list_pool_usage_metrics(*, service_timeout: int | None = None, ocp_date:
-    datetime | None = None, max_results: int | None = None, start_time: datetime |
-    None = None, end_time: datetime | None = None, filter: str | None = None, **kwargs:
-    Any) -> ItemPaged[BatchPoolUsageMetrics]'
-  keywordOnlyParameters:
-  - name: service_timeout
-    description: 'The maximum time that the server can spend processing the request,
-      in
-
-      seconds. The default is 30 seconds. If the value is larger than 30, the default
-      will be used
-
-      instead.". Default value is None.'
-    defaultValue: None
-    types:
-    - <xref:int>
-  - name: ocp_date
-    description: 'The time the request was issued. Client libraries typically set
-      this to the
-
-      current system clock time; set it explicitly if you are calling the REST API
-
-      directly. Default value is None.'
-    defaultValue: None
-    types:
-    - <xref:datetime.datetime>
-  - name: max_results
-    description: 'The maximum number of items to return in the response. A maximum
-      of 1000
-
-      applications can be returned. Default value is None.'
-    defaultValue: None
-    types:
-    - <xref:int>
-  - name: start_time
-    description: 'The earliest time from which to include metrics. This must be at
-      least two
-
-      and
-
-      a half hours before the current time. If not specified this defaults to the
-
-      start time of the last aggregation interval currently available. Default value
-      is None.'
-    defaultValue: None
-    types:
-    - <xref:datetime.datetime>
-  - name: end_time
-    description: 'The latest time from which to include metrics. This must be at least
-      two
-
-      hours
-
-      before the current time. If not specified this defaults to the end time of the
-
-      last aggregation interval currently available. Default value is None.'
-    defaultValue: None
-    types:
-    - <xref:datetime.datetime>
-  - name: filter
-    description: 'An OData $filter clause. For more information on constructing this
-      filter, see
-
-      [https://learn.microsoft.com/rest/api/batchservice/odata-filters-in-batch#list-account-usage-metrics](https://learn.microsoft.com/rest/api/batchservice/odata-filters-in-batch#list-account-usage-metrics).
-
-      Default value is None.'
-    defaultValue: None
-    types:
-    - <xref:str>
-  return:
-    description: An iterator like instance of BatchPoolUsageMetrics
-    types:
-    - <xref:azure.core.paging.ItemPaged>[<xref:azure.batch.models.BatchPoolUsageMetrics>]
-  exceptions:
-  - type: azure.core.exceptions.HttpResponseError
 - uid: azure.batch.BatchClient.list_pools
   name: list_pools
   summary: 'Lists all of the Pools in the specified Account.
 
 
     Lists all of the Pools in the specified Account.'
-  signature: 'list_pools(*, service_timeout: int | None = None, ocp_date: datetime
+  signature: 'list_pools(*, service_timeout: timedelta | None = None, ocp_date: datetime
     | None = None, max_results: int | None = None, filter: str | None = None, select:
     list[str] | None = None, expand: list[str] | None = None, **kwargs: Any) -> ItemPaged[BatchPool]'
   keywordOnlyParameters:
@@ -4247,7 +4140,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4299,9 +4192,9 @@ methods:
 
 
     If the Task is not a multi-instance Task then this returns an empty collection.'
-  signature: 'list_subtasks(job_id: str, task_id: str, *, service_timeout: int | None
-    = None, ocp_date: datetime | None = None, select: list[str] | None = None, **kwargs:
-    Any) -> ItemPaged[BatchSubtask]'
+  signature: 'list_subtasks(job_id: str, task_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, select: list[str] | None = None,
+    **kwargs: Any) -> ItemPaged[BatchSubtask]'
   parameters:
   - name: job_id
     description: The ID of the Job. Required.
@@ -4324,7 +4217,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4352,7 +4245,7 @@ methods:
 
 
     Lists all Virtual Machine Images supported by the Azure Batch service.'
-  signature: 'list_supported_images(*, service_timeout: int | None = None, ocp_date:
+  signature: 'list_supported_images(*, service_timeout: timedelta | None = None, ocp_date:
     datetime | None = None, max_results: int | None = None, filter: str | None = None,
     **kwargs: Any) -> ItemPaged[BatchSupportedImage]'
   keywordOnlyParameters:
@@ -4366,7 +4259,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4407,8 +4300,8 @@ methods:
 
 
     Lists the files in a Task''s directory on its Compute Node.'
-  signature: 'list_task_files(job_id: str, task_id: str, *, service_timeout: int |
-    None = None, ocp_date: datetime | None = None, max_results: int | None = None,
+  signature: 'list_task_files(job_id: str, task_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, max_results: int | None = None,
     filter: str | None = None, recursive: bool | None = None, **kwargs: Any) -> ItemPaged[BatchNodeFile]'
   parameters:
   - name: job_id
@@ -4432,7 +4325,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4487,10 +4380,10 @@ methods:
     refer to
 
     the primary Task. Use the list subtasks API to retrieve information about subtasks.'
-  signature: 'list_tasks(job_id: str, *, service_timeout: int | None = None, ocp_date:
-    datetime | None = None, max_results: int | None = None, filter: str | None = None,
-    select: list[str] | None = None, expand: list[str] | None = None, **kwargs: Any)
-    -> ItemPaged[BatchTask]'
+  signature: 'list_tasks(job_id: str, *, service_timeout: timedelta | None = None,
+    ocp_date: datetime | None = None, max_results: int | None = None, filter: str
+    | None = None, select: list[str] | None = None, expand: list[str] | None = None,
+    **kwargs: Any) -> ItemPaged[BatchTask]'
   parameters:
   - name: job_id
     description: The ID of the Job. Required.
@@ -4508,7 +4401,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4556,8 +4449,8 @@ methods:
 - uid: azure.batch.BatchClient.pool_exists
   name: pool_exists
   summary: Gets basic properties of a Pool.
-  signature: 'pool_exists(pool_id: str, *, service_timeout: int | None = None, ocp_date:
-    datetime | None = None, if_modified_since: datetime | None = None, if_unmodified_since:
+  signature: 'pool_exists(pool_id: str, *, service_timeout: timedelta | None = None,
+    ocp_date: datetime | None = None, if_modified_since: datetime | None = None, if_unmodified_since:
     datetime | None = None, etag: str | None = None, match_condition: MatchConditions
     | None = None, **kwargs: Any) -> bool'
   parameters:
@@ -4577,7 +4470,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4653,9 +4546,9 @@ methods:
     0). Additionally,
 
     it will fail if the Job has completed (or is terminating or deleting).'
-  signature: 'reactivate_task(job_id: str, task_id: str, *, service_timeout: int |
-    None = None, ocp_date: datetime | None = None, if_modified_since: datetime | None
-    = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
+  signature: 'reactivate_task(job_id: str, task_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, if_modified_since: datetime |
+    None = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
     match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
   parameters:
   - name: job_id
@@ -4679,7 +4572,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4745,10 +4638,10 @@ methods:
     then the
 
     Batch service will remove the existing constraints.'
-  signature: 'replace_job(job_id: str, job: BatchJob, *, service_timeout: int | None
-    = None, ocp_date: datetime | None = None, if_modified_since: datetime | None =
-    None, if_unmodified_since: datetime | None = None, etag: str | None = None, match_condition:
-    MatchConditions | None = None, **kwargs: Any) -> None'
+  signature: 'replace_job(job_id: str, job: BatchJob, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, if_modified_since: datetime |
+    None = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
+    match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
   parameters:
   - name: job_id
     description: The ID of the Job whose properties you want to update. Required.
@@ -4771,7 +4664,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4841,10 +4734,10 @@ methods:
 
     update has taken place; currently running Jobs are unaffected.'
   signature: 'replace_job_schedule(job_schedule_id: str, job_schedule: BatchJobSchedule,
-    *, service_timeout: int | None = None, ocp_date: datetime | None = None, if_modified_since:
-    datetime | None = None, if_unmodified_since: datetime | None = None, etag: str
-    | None = None, match_condition: MatchConditions | None = None, **kwargs: Any)
-    -> None'
+    *, service_timeout: timedelta | None = None, ocp_date: datetime | None = None,
+    if_modified_since: datetime | None = None, if_unmodified_since: datetime | None
+    = None, etag: str | None = None, match_condition: MatchConditions | None = None,
+    **kwargs: Any) -> None'
   parameters:
   - name: job_schedule_id
     description: The ID of the Job Schedule to update. Required.
@@ -4867,7 +4760,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -4938,7 +4831,7 @@ methods:
 
     running state.'
   signature: 'replace_node_user(pool_id: str, node_id: str, user_name: str, update_options:
-    BatchNodeUserReplaceOptions, *, service_timeout: int | None = None, ocp_date:
+    BatchNodeUserReplaceOptions, *, service_timeout: timedelta | None = None, ocp_date:
     datetime | None = None, **kwargs: Any) -> None'
   parameters:
   - name: pool_id
@@ -4973,7 +4866,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -5003,8 +4896,8 @@ methods:
 
     Batch service will remove the existing StartTask.'
   signature: 'replace_pool_properties(pool_id: str, pool: BatchPoolReplaceOptions,
-    *, service_timeout: int | None = None, ocp_date: datetime | None = None, **kwargs:
-    Any) -> None'
+    *, service_timeout: timedelta | None = None, ocp_date: datetime | None = None,
+    **kwargs: Any) -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool to update. Required.
@@ -5027,7 +4920,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -5048,9 +4941,10 @@ methods:
   name: replace_task
   summary: Updates the properties of the specified Task.
   signature: 'replace_task(job_id: str, task_id: str, task: BatchTask, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, if_modified_since: datetime
-    | None = None, if_unmodified_since: datetime | None = None, etag: str | None =
-    None, match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
+    timedelta | None = None, ocp_date: datetime | None = None, if_modified_since:
+    datetime | None = None, if_unmodified_since: datetime | None = None, etag: str
+    | None = None, match_condition: MatchConditions | None = None, **kwargs: Any)
+    -> None'
   parameters:
   - name: job_id
     description: The ID of the Job containing the Task. Required.
@@ -5078,7 +4972,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -5185,9 +5079,9 @@ methods:
     are then
 
     terminated asynchronously in the background.'
-  signature: 'terminate_task(job_id: str, task_id: str, *, service_timeout: int |
-    None = None, ocp_date: datetime | None = None, if_modified_since: datetime | None
-    = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
+  signature: 'terminate_task(job_id: str, task_id: str, *, service_timeout: timedelta
+    | None = None, ocp_date: datetime | None = None, if_modified_since: datetime |
+    None = None, if_unmodified_since: datetime | None = None, etag: str | None = None,
     match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
   parameters:
   - name: job_id
@@ -5211,7 +5105,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -5278,9 +5172,10 @@ methods:
 
     existing constraints.'
   signature: 'update_job(job_id: str, job: BatchJobUpdateOptions, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, if_modified_since: datetime
-    | None = None, if_unmodified_since: datetime | None = None, etag: str | None =
-    None, match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
+    timedelta | None = None, ocp_date: datetime | None = None, if_modified_since:
+    datetime | None = None, if_unmodified_since: datetime | None = None, etag: str
+    | None = None, match_condition: MatchConditions | None = None, **kwargs: Any)
+    -> None'
   parameters:
   - name: job_id
     description: The ID of the Job whose properties you want to update. Required.
@@ -5303,7 +5198,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -5373,10 +5268,10 @@ methods:
 
     update has taken place; currently running Jobs are unaffected.'
   signature: 'update_job_schedule(job_schedule_id: str, job_schedule: BatchJobScheduleUpdateOptions,
-    *, service_timeout: int | None = None, ocp_date: datetime | None = None, if_modified_since:
-    datetime | None = None, if_unmodified_since: datetime | None = None, etag: str
-    | None = None, match_condition: MatchConditions | None = None, **kwargs: Any)
-    -> None'
+    *, service_timeout: timedelta | None = None, ocp_date: datetime | None = None,
+    if_modified_since: datetime | None = None, if_unmodified_since: datetime | None
+    = None, etag: str | None = None, match_condition: MatchConditions | None = None,
+    **kwargs: Any) -> None'
   parameters:
   - name: job_schedule_id
     description: The ID of the Job Schedule to update. Required.
@@ -5399,7 +5294,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -5466,9 +5361,10 @@ methods:
 
     keeps the existing StartTask.'
   signature: 'update_pool(pool_id: str, pool: BatchPoolUpdateOptions, *, service_timeout:
-    int | None = None, ocp_date: datetime | None = None, if_modified_since: datetime
-    | None = None, if_unmodified_since: datetime | None = None, etag: str | None =
-    None, match_condition: MatchConditions | None = None, **kwargs: Any) -> None'
+    timedelta | None = None, ocp_date: datetime | None = None, if_modified_since:
+    datetime | None = None, if_unmodified_since: datetime | None = None, etag: str
+    | None = None, match_condition: MatchConditions | None = None, **kwargs: Any)
+    -> None'
   parameters:
   - name: pool_id
     description: The ID of the Pool to get. Required.
@@ -5491,7 +5387,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the
@@ -5562,8 +5458,8 @@ methods:
 
     service.'
   signature: 'upload_node_logs(pool_id: str, node_id: str, upload_options: UploadBatchServiceLogsOptions,
-    *, service_timeout: int | None = None, ocp_date: datetime | None = None, **kwargs:
-    Any) -> UploadBatchServiceLogsResult'
+    *, service_timeout: timedelta | None = None, ocp_date: datetime | None = None,
+    **kwargs: Any) -> UploadBatchServiceLogsResult'
   parameters:
   - name: pool_id
     description: The ID of the Pool that contains the Compute Node. Required.
@@ -5594,7 +5490,7 @@ methods:
       instead.". Default value is None.'
     defaultValue: None
     types:
-    - <xref:int>
+    - <xref:datetime.timedelta>
   - name: ocp_date
     description: 'The time the request was issued. Client libraries typically set
       this to the

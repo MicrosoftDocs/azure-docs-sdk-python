@@ -1,0 +1,79 @@
+### YamlMime:PythonClass
+uid: azure.ai.projects.aio.operations.AsyncBetaLiveConnection
+name: AsyncBetaLiveConnection
+fullName: azure.ai.projects.aio.operations.AsyncBetaLiveConnection
+module: azure.ai.projects.aio.operations
+summary: 'Send and receive events on a GPT Live connection.
+
+
+  Service errors arrive as error events. Use the context manager to close
+
+  the connection. Send `session.close` to end the session; Live has no
+
+  `response.cancel` command.'
+constructor:
+  syntax: 'AsyncBetaLiveConnection(connection: ClientWebSocketResponse, session: ClientSession)'
+  parameters:
+  - name: connection
+    description: The open WebSocket.
+    isRequired: true
+    types:
+    - <xref:aiohttp.ClientWebSocketResponse>
+  - name: session
+    description: The HTTP session that owns the WebSocket.
+    isRequired: true
+    types:
+    - <xref:aiohttp.ClientSession>
+methods:
+- uid: azure.ai.projects.aio.operations.AsyncBetaLiveConnection.close
+  name: close
+  summary: 'Close the socket and its HTTP session once.
+
+
+    Concurrent callers await the same cleanup. Caller cancellation is
+
+    propagated after both resources have finished closing.'
+  signature: 'async close(*, code: int = 1000, reason: str = '''') -> None'
+  keywordOnlyParameters:
+  - name: code
+    description: WebSocket close code.
+    defaultValue: '1000'
+    types:
+    - <xref:int>
+  - name: reason
+    description: WebSocket close reason.
+    types:
+    - <xref:str>
+- uid: azure.ai.projects.aio.operations.AsyncBetaLiveConnection.recv
+  name: recv
+  summary: Receive an SDK event model, or a dictionary for an unknown event type.
+  signature: async recv() -> LiveServerEvent | Mapping[str, Any]
+  return:
+    description: The server event.
+    types:
+    - <xref:azure.ai.projects.models.LiveServerEvent>
+  exceptions:
+  - type: ConnectionResetError
+    description: On graceful or abnormal socket closure.
+  - type: ValueError
+    description: If the server event is not a JSON object.
+- uid: azure.ai.projects.aio.operations.AsyncBetaLiveConnection.send
+  name: send
+  summary: Send an SDK event model, mapping, or JSON string.
+  signature: 'async send(event: LiveClientEvent | str | Mapping[str, Any]) -> None'
+  parameters:
+  - name: event
+    description: The client event.
+    isRequired: true
+    types:
+    - <xref:azure.ai.projects.aio.operations.LiveClientEvent>
+  exceptions:
+  - type: ValueError
+    description: If the supplied JSON string is invalid.
+attributes:
+- uid: azure.ai.projects.aio.operations.AsyncBetaLiveConnection.closed
+  name: closed
+  summary: Whether the underlying WebSocket connection has been closed.
+  return:
+    types:
+    - <xref:bool>

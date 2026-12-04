@@ -26,7 +26,7 @@ constructor:
   - name: api_version
     description: 'The API version to use for this operation. Known values are
 
-      "2026-09-01-preview" and None. Default value is None. If not set, the operation''s
+      "2026-11-01-preview" and None. Default value is None. If not set, the operation''s
       default API
 
       version will be used. Note that overriding this default value may result in
@@ -39,6 +39,134 @@ methods:
 - uid: azure.data.ai.aio.InferenceClient.close
   name: close
   signature: async close() -> None
+- uid: azure.data.ai.aio.InferenceClient.get_embeddings
+  name: get_embeddings
+  summary: 'Embeds text, queries and document images and returns dense or multi-vector
+    embeddings as
+
+    numbers or base64. Text and queries are sent inline. Images are read from the
+    caller''s Azure
+
+    Blob Storage with a caller-signed user delegation SAS (Microsoft Entra callers
+    only). Results
+
+    come back in the response or, with `delivery: link`, as a time-limited read-only
+    link.'
+  signature: 'async get_embeddings(body: ~collections.abc.MutableMapping[str, ~typing.Any]
+    | ~azure.data.ai.types.EmbedRequest | ~typing.IO[bytes] = <object object>, *,
+    inputs: list[dict[str, typing.Any]] = <object object>, model: str = <object object>,
+    vector_kind: str | ~azure.data.ai.models._enums.EmbeddingVectorKind | None = None,
+    dimensions: int | None = None, multi_dimensions: int | None = None, max_vector_count:
+    int | None = None, output_data_kind: str | ~azure.data.ai.models._enums.EmbeddingOutputDataKind
+    | None = None, encoding_format: str | ~azure.data.ai.models._enums.EmbeddingEncodingFormat
+    | None = None, delivery: str | ~azure.data.ai.models._enums.EmbeddingDelivery
+    | None = None, **kwargs: ~typing.Any) -> EmbeddingResult'
+  parameters:
+  - name: body
+    description: 'Is one of the following types: JSON, EmbedRequest, IO[bytes] Required.'
+    types:
+    - <xref:JSON>
+    - <xref:azure.data.ai.types.EmbedRequest>
+    - <xref:typing.IO>[<xref:bytes>]
+  keywordOnlyParameters:
+  - name: inputs
+    description: 'The items to embed, in order: 1 to 32 items. Currently a request
+      can have at
+
+      most one `text` or `query` item and
+
+      at most 8 images. Images can be up to 20 MiB and 50 megapixels each (JPEG, PNG,
+      GIF or WebP),
+
+      with at most 20 MiB
+
+      of images per request. The request body can be up to 30,000,000 bytes. Required.'
+    defaultValue: <object object at 0x0000025FDF67B740>
+    types:
+    - <xref:list>[<xref:dict>[<xref:str>, <xref:any>]]
+  - name: model
+    description: 'The model to use, for example `microsoft-embedding-1-large` (Microsoft
+
+      Embedding 1-large). Required.'
+    defaultValue: <object object at 0x0000025FDF67B740>
+    types:
+    - <xref:str>
+  - name: vector_kind
+    description: 'The kind of vectors to return. Defaults to `dense`. Known values
+      are:
+
+      "dense", "multi", and "dense_multi". Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:azure.data.ai.models.EmbeddingVectorKind>
+  - name: dimensions
+    description: 'The number of dimensions per vector; with `dense_multi`, of the
+      dense
+
+      vector. Must be a value the model supports for the
+
+      requested vector kind; the model''s native width is the default. Default value
+      is None.'
+    defaultValue: None
+    types:
+    - <xref:int>
+  - name: multi_dimensions
+    description: 'For `dense_multi` only: the number of dimensions per multi-vector.
+
+      Must be a value the model supports for multi-vectors;
+
+      the model''s native multi-vector width is the default. Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:int>
+  - name: max_vector_count
+    description: 'For `multi` and `dense_multi` only: the most multi-vectors to
+
+      return per item. Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:int>
+  - name: output_data_kind
+    description: 'The numeric type of the returned values, for every vector in the
+
+      response. Defaults to `float32` for `dense` and
+
+      `float16` for `multi` and `dense_multi`. Known values are: "float32" and "float16".
+
+      Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:azure.data.ai.models.EmbeddingOutputDataKind>
+  - name: encoding_format
+    description: 'How vectors are encoded in the response. Defaults to `float`. Known
+
+      values are: "float" and "base64". Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:azure.data.ai.models.EmbeddingEncodingFormat>
+  - name: delivery
+    description: 'How to return the results. An explicit value wins. Without it, a
+      request
+
+      with images gets `link` where the
+
+      endpoint has a result store, and every other request gets `inline`. Known values
+      are:
+
+      "inline" and "link". Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:azure.data.ai.models.EmbeddingDelivery>
+  return:
+    description: EmbeddingResult. The EmbeddingResult is compatible with MutableMapping
+    types:
+    - <xref:azure.data.ai.models.EmbeddingResult>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
 - uid: azure.data.ai.aio.InferenceClient.semantic_rerank
   name: semantic_rerank
   summary: Reranks documents by their relevance to a query.

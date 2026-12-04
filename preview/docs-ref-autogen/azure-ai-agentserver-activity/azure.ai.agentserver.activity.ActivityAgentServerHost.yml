@@ -203,7 +203,13 @@ methods:
   summary: 'Register a function to rebuild process state after snapshot restore.
 
 
-    Environment overrides are applied before the function is called.'
+    Environment overrides are applied before the function is called.
+
+    Enabled resilient tasks are prepared for submission inside the handler.
+
+    Automatic initial recovery follows the handler so application dependencies
+
+    can be rebuilt before recovered tasks execute.'
   signature: 'after_restore_handler(fn: Callable[[AgentSessionContext], Awaitable[None]])
     -> Callable[[AgentSessionContext], Awaitable[None]]'
   parameters:
@@ -263,6 +269,28 @@ methods:
     isRequired: true
   - name: name
     defaultValue: None
+- uid: azure.ai.agentserver.activity.ActivityAgentServerHost.readiness_handler
+  name: readiness_handler
+  summary: 'Register a function to handle readiness probe requests.
+
+
+    The registered function replaces the default healthy response for
+
+    `GET /readiness`.'
+  signature: 'readiness_handler(fn: Callable[[Request], Awaitable[Response]]) -> Callable[[Request],
+    Awaitable[Response]]'
+  parameters:
+  - name: fn
+    description: 'Async function accepting the incoming request and returning
+
+      the readiness response.'
+    isRequired: true
+    types:
+    - <xref:typing.Callable>[[<xref:Request>], <xref:typing.Awaitable>[<xref:Response>]]
+  return:
+    description: The original function (unmodified).
+    types:
+    - <xref:typing.Callable>[[<xref:Request>], <xref:typing.Awaitable>[<xref:Response>]]
 - uid: azure.ai.agentserver.activity.ActivityAgentServerHost.register_pre_shutdown_callback
   name: register_pre_shutdown_callback
   summary: "Register a synchronous callback to run on SIGTERM signal receipt.\n\n\

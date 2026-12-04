@@ -26,12 +26,10 @@ type: import
 functions:
 - uid: azure.ai.agentserver.core.tasks.multi_turn_task
   name: multi_turn_task
-  summary: "> [!NOTE]\n> This is an experimental method, and may change at any time.\
-    \ Please see [https://aka.ms/azure-ai-agentserver-experimental](https://aka.ms/azure-ai-agentserver-experimental)\
-    \ for more information.\n>\n\nDecorator producing a multi-turn resilient chain.\n\
-    \nMulti-turn chains accept inputs across many turns against the same\n`task_id`.\
-    \ The handler's `return X` is the implicit-suspend\nsignal \u2014 there is no\
-    \ `ctx.suspend`. The chain stays\nalive across handler raises."
+  summary: "Decorator producing a multi-turn resilient chain.\n\nMulti-turn chains\
+    \ accept inputs across many turns against the same\n`task_id`. The handler's `return\
+    \ X` is the implicit-suspend\nsignal \u2014 there is no `ctx.suspend`. The chain\
+    \ stays\nalive across handler raises."
   signature: 'multi_turn_task(fn: Callable[[...], Any] | None = None, *, name: str
     | None = None, title: str | None = None, timeout: timedelta | None = None, retry:
     RetryPolicy | None = None, steerable: bool = False, **_extra_kwargs: Any) -> Any'
@@ -80,12 +78,10 @@ functions:
     - <xref:typing.Any>
 - uid: azure.ai.agentserver.core.tasks.resilient_tasks_enabled
   name: resilient_tasks_enabled
-  summary: "> [!NOTE]\n> This is an experimental method, and may change at any time.\
-    \ Please see [https://aka.ms/azure-ai-agentserver-experimental](https://aka.ms/azure-ai-agentserver-experimental)\
-    \ for more information.\n>\n\nReturn whether the resilient task subsystem is enabled.\n\
-    \nThis is the authoritative gate: a `False` return means no `TaskManager`\nis\
-    \ constructed and durable tasks / crash recovery are inactive (declaring a\ntask\
-    \ does NOT change this \u2014 the subsystem is opt-in)."
+  summary: 'Return the Invocations task-runtime opt-in setting.
+
+
+    This does not report whether a Responses host has enabled its own runtime.'
   signature: resilient_tasks_enabled() -> bool
   return:
     description: '`True` if <xref:azure.ai.agentserver.core.tasks.set_resilient_tasks_enabled>
@@ -94,35 +90,18 @@ functions:
     - <xref:bool>
 - uid: azure.ai.agentserver.core.tasks.set_resilient_tasks_enabled
   name: set_resilient_tasks_enabled
-  summary: '> [!NOTE]
-
-    > This is an experimental method, and may change at any time. Please see [https://aka.ms/azure-ai-agentserver-experimental](https://aka.ms/azure-ai-agentserver-experimental)
-    for more information.
-
-    >
+  summary: 'Enable or disable task execution for Invocations hosts.
 
 
-    Opt in to (or clear) the resilient task subsystem process-wide.
+    Enabled hosts initialize a persistent task manager, perform startup recovery
 
+    and run the periodic recovery loop. Set this before lifespan startup.
 
-    This gates whether `AgentServerHost` constructs the `TaskManager` at
+    Responses hosts use their own feature options independently, including on
 
-    lifespan startup. Setting it to `True` constructs the manager, runs the
+    cooperative multi-protocol hosts. This setting remains process-global for
 
-    startup crash-recovery scan, and starts the periodic recovery loop. When it
-
-    is `False` no manager is installed: `get_task_manager()` raises
-
-    <xref:azure.ai.agentserver.core.tasks.TaskManagerNotInitialized> and a
-
-    durable task cannot run (callers such as the responses `store=true` path
-
-    swallow that and degrade to non-durable in-process execution).
-
-
-    Must be called before `AgentServerHost` lifespan startup (typically at
-
-    import time) to take effect. Defaults to enabling when called with no
+    Invocations configuration and defaults to enabling when called without an
 
     argument.'
   signature: 'set_resilient_tasks_enabled(value: bool = True) -> None'
@@ -136,20 +115,18 @@ functions:
     - <xref:bool>
 - uid: azure.ai.agentserver.core.tasks.task
   name: task
-  summary: "> [!NOTE]\n> This is an experimental method, and may change at any time.\
-    \ Please see [https://aka.ms/azure-ai-agentserver-experimental](https://aka.ms/azure-ai-agentserver-experimental)\
-    \ for more information.\n>\n\nTurn an async function into a crash-resilient one-shot\
-    \ resilient task.\n\nOne-shot tasks are always ephemeral \u2014 the persisted\
-    \ record is\ndeleted on terminal exit. `task_id` is optional on the resulting\n\
-    handle's `.start` / `.run` calls; the framework auto-generates\na GUID and defaults\
-    \ `input_id` to `task_id` (1:1 invariant).\n\n`name` is required \u2014 always\
-    \ use the parameterized form:\n\n<!-- literal_block {\"ids\": [], \"classes\"\
-    : [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"xml:space\": \"preserve\"\
-    , \"language\": \"default\", \"force\": false, \"linenos\": false} -->\n\n````default\n\
-    \n   @task(name=\"my-task\")\n   async def my_task(ctx: TaskContext[MyInput])\
-    \ -> MyOutput: ...\n   ````\n\n> [!NOTE]\n> Use @multi_turn_task for steerable\
-    \ chains. Passing\n>\n> ephemeral= or steerable= to @task raises\n>\n> TypeError\
-    \ at decoration time.\n>"
+  summary: "Turn an async function into a crash-resilient one-shot resilient task.\n\
+    \nOne-shot tasks are always ephemeral \u2014 the persisted record is\ndeleted\
+    \ on terminal exit. `task_id` is optional on the resulting\nhandle's `.start`\
+    \ / `.run` calls; the framework auto-generates\na GUID and defaults `input_id`\
+    \ to `task_id` (1:1 invariant).\n\n`name` is required \u2014 always use the parameterized\
+    \ form:\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"\
+    dupnames\": [], \"backrefs\": [], \"xml:space\": \"preserve\", \"language\": \"\
+    default\", \"force\": false, \"linenos\": false} -->\n\n````default\n\n   @task(name=\"\
+    my-task\")\n   async def my_task(ctx: TaskContext[MyInput]) -> MyOutput: ...\n\
+    \   ````\n\n> [!NOTE]\n> Use @multi_turn_task for steerable chains. Passing\n\
+    >\n> ephemeral= or steerable= to @task raises\n>\n> TypeError at decoration time.\n\
+    >"
   signature: 'task(fn: Callable[[...], Any] | None = None, *, name: str | None = None,
     title: str | None = None, timeout: timedelta | None = None, retry: RetryPolicy
     | None = None, **_extra_kwargs: Any) -> Any'
