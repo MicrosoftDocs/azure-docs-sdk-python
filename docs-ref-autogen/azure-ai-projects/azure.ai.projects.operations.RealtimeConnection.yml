@@ -1,0 +1,123 @@
+### YamlMime:PythonClass
+uid: azure.ai.projects.operations.RealtimeConnection
+name: RealtimeConnection
+fullName: azure.ai.projects.operations.RealtimeConnection
+module: azure.ai.projects.operations
+summary: "An open realtime WebSocket connection to a voice agent.\n\nIterate to receive\
+  \ events. Use `conversation`, `response`, and the audio\nbuffers to send messages\
+  \ and control replies:\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\"\
+  : [], \"dupnames\": [], \"backrefs\": [], \"xml:space\": \"preserve\", \"language\"\
+  : \"default\", \"force\": false, \"linenos\": false} -->\n\n````default\n\n   with\
+  \ client.voice_agents.realtime.connect(agent_name=\"my-agent\") as conn:\n     \
+  \  for event in conn:\n           if event.type == RealtimeServerEventType.RESPONSE_DONE:\n\
+  \               break\n   ````"
+constructor:
+  syntax: 'RealtimeConnection(connection: ClientConnection)'
+  parameters:
+  - name: connection
+    isRequired: true
+methods:
+- uid: azure.ai.projects.operations.RealtimeConnection.close
+  name: close
+  summary: Close the socket once.
+  signature: 'close(*, code: int = 1000, reason: str = '''') -> None'
+  keywordOnlyParameters:
+  - name: code
+    description: WebSocket close code.
+    defaultValue: '1000'
+    types:
+    - <xref:int>
+  - name: reason
+    description: WebSocket close reason.
+    types:
+    - <xref:str>
+- uid: azure.ai.projects.operations.RealtimeConnection.recv
+  name: recv
+  summary: 'Receive and parse the next server event.
+
+
+    Known events use SDK model classes. Unknown event types are returned
+
+    as dictionaries.'
+  signature: 'recv(*, timeout: float | None = None) -> RealtimeServerEventError |
+    RealtimeServerEventResponseContentPartAdded | RealtimeServerEventConversationItemAdded
+    | RealtimeServerEventConversationItemCreated | RealtimeServerEventConversationItemDeleted
+    | RealtimeServerEventConversationItemDone | RealtimeServerEventConversationItemInputAudioTranscriptionCompleted
+    | RealtimeServerEventConversationItemInputAudioTranscriptionDelta | RealtimeServerEventConversationItemInputAudioTranscriptionFailed
+    | RealtimeServerEventConversationItemInputAudioTranscriptionSegment | RealtimeServerEventConversationItemRetrieved
+    | RealtimeServerEventConversationItemTruncated | RealtimeServerEventInputAudioBufferCleared
+    | RealtimeServerEventInputAudioBufferCommitted | RealtimeServerEventInputAudioBufferSpeechStarted
+    | RealtimeServerEventInputAudioBufferSpeechStopped | RealtimeServerEventInputAudioBufferTimeoutTriggered
+    | VoiceAgentServerEventInputCollectionStatus | RealtimeServerEventMCPListToolsCompleted
+    | RealtimeServerEventMCPListToolsFailed | RealtimeServerEventMCPListToolsInProgress
+    | RealtimeServerEventOutputAudioBufferCleared | RealtimeServerEventRateLimitsUpdated
+    | VoiceAgentServerEventResponseAnimationBlendshapesDelta | VoiceAgentServerEventResponseAnimationBlendshapesDone
+    | VoiceAgentServerEventResponseAnimationVisemeDelta | VoiceAgentServerEventResponseAnimationVisemeDone
+    | RealtimeServerEventResponseAudioDelta | RealtimeServerEventResponseAudioDone
+    | VoiceAgentServerEventResponseAudioTimestampDelta | VoiceAgentServerEventResponseAudioTimestampDone
+    | RealtimeServerEventResponseAudioTranscriptDelta | RealtimeServerEventResponseAudioTranscriptDone
+    | RealtimeServerEventResponseContentPartDone | RealtimeServerEventResponseCreated
+    | RealtimeServerEventResponseDone | RealtimeServerEventResponseFunctionCallArgumentsDelta
+    | RealtimeServerEventResponseFunctionCallArgumentsDone | RealtimeServerEventResponseMCPCallArgumentsDelta
+    | RealtimeServerEventResponseMCPCallArgumentsDone | RealtimeServerEventResponseMCPCallCompleted
+    | RealtimeServerEventResponseMCPCallFailed | RealtimeServerEventResponseMCPCallInProgress
+    | RealtimeServerEventResponseOutputItemAdded | RealtimeServerEventResponseOutputItemDone
+    | RealtimeServerEventResponseTextDelta | RealtimeServerEventResponseTextDone |
+    VoiceAgentServerEventSystemToolArgumentsDelta | VoiceAgentServerEventSystemToolArgumentsDone
+    | VoiceAgentServerEventResponseVideoDelta | VoiceAgentServerEventRtcCallError
+    | VoiceAgentServerEventRtcCallSdpCreated | VoiceAgentServerEventSessionAvatarConnecting
+    | VoiceAgentServerEventSessionAvatarSwitchToIdle | VoiceAgentServerEventSessionAvatarSwitchToSpeaking
+    | RealtimeServerEventSessionCreated | VoiceAgentServerEventSessionHandoffAborted
+    | VoiceAgentServerEventSessionHandoffCompleted | VoiceAgentServerEventSessionHandoffStarted
+    | VoiceAgentServerEventSessionSubagentAborted | VoiceAgentServerEventSessionSubagentCompleted
+    | VoiceAgentServerEventSessionSubagentStarted | RealtimeServerEventSessionUpdated
+    | VoiceAgentServerEventWarning | Mapping[str, Any]'
+  keywordOnlyParameters:
+  - name: timeout
+    description: 'Maximum time in seconds to wait for the next event. If `None`
+
+      (the default), block until an event is received. If no event arrives within
+
+      `timeout` seconds, raise <xref:TimeoutError>.'
+    defaultValue: None
+    types:
+    - <xref:float>
+    - <xref:None>
+  return:
+    description: The parsed server event.
+    types:
+    - <xref:azure.ai.projects.ServerEvent>
+  exceptions:
+  - type: ConnectionResetError
+    description: 'If the connection was closed by the server, gracefully or
+
+      otherwise. Iterating over the connection ( `for event in conn:`'
+  - type: TimeoutError
+    description: If `timeout` elapses before an event is received.
+- uid: azure.ai.projects.operations.RealtimeConnection.send
+  name: send
+  summary: Send a client event over the connection.
+  signature: 'send(event: RealtimeClientEventConversationItemCreate | RealtimeClientEventConversationItemDelete
+    | RealtimeClientEventConversationItemRetrieve | RealtimeClientEventConversationItemTruncate
+    | RealtimeClientEventInputAudioBufferAppend | RealtimeClientEventInputAudioBufferClear
+    | RealtimeClientEventInputAudioBufferCommit | RealtimeClientEventOutputAudioBufferClear
+    | RealtimeClientEventResponseCancel | RealtimeClientEventResponseCreate | VoiceAgentClientEventRtcCallSdpCreate
+    | VoiceAgentClientEventSessionAvatarConnect | VoiceAgentClientEventSessionUpdate
+    | str | Mapping[str, Any]) -> None'
+  parameters:
+  - name: event
+    description: A client event model, mapping, or JSON string.
+    isRequired: true
+    types:
+    - <xref:azure.ai.projects.ClientEvent>
+    - <xref:str>
+  exceptions:
+  - type: ValueError
+    description: If `event` is a `str` that is not valid JSON.
+attributes:
+- uid: azure.ai.projects.operations.RealtimeConnection.closed
+  name: closed
+  summary: Whether the underlying WebSocket connection has been closed.
+  return:
+    types:
+    - <xref:bool>

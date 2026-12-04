@@ -6,9 +6,9 @@ module: azure.ai.finetuningsessions
 summary: 'Convenience wrapper around a single fine-tuning session.
 
 
-  Mirrors the hero-code surface from SPEC_FOUNDRY_AICLIENT.md so callers
+  Provides training, sampling, checkpoint, and lifecycle methods without
 
-  can write training loops without constructing raw request bodies.
+  requiring callers to construct raw request bodies.
 
 
   Wrap an existing session and start its background heartbeat.'
@@ -43,6 +43,10 @@ methods:
 
     Stops the background heartbeat, then issues the complete request.
 
+    Known service errors retain the canonical session ID; a failed close
+
+    does not confirm that the session was unloaded.
+
 
     Spec: `session.close()`'
   signature: 'close(**kwargs: Any) -> None'
@@ -63,7 +67,7 @@ methods:
   signature: 'create(client: FineTuningSessionClient, *, base_model: str, lora_config:
     LoRAConfig, type: str = ''training'', from_checkpoint: FromCheckpoint | None =
     None, timeout_sec: float = 600.0, user_metadata: dict[str, Any] | None = None,
-    training_type: str | TrainingType | None = None) -> FineTuningSession'
+    training_type: str | TrainingType | None = None, text_only: bool = False) -> FineTuningSession'
   parameters:
   - name: client
     description: The <xref:azure.ai.finetuningsessions.FineTuningSessionClient>.
@@ -117,6 +121,13 @@ methods:
     - <xref:str>
     - <xref:azure.ai.finetuningsessions.models.TrainingType>
     - <xref:None>
+  - name: text_only
+    description: 'Opt in to immutable public text/function-tool mode.
+
+      Omission preserves token-native behavior.'
+    defaultValue: 'False'
+    types:
+    - <xref:bool>
   return:
     description: A <xref:azure.ai.finetuningsessions.FineTuningSession> instance ready
       for training operations.
@@ -130,9 +141,9 @@ methods:
   summary: 'Create a session resumed from a saved training checkpoint.
 
 
-    Accepts a source-session/checkpoint path or a loom:// source-session
+    Accepts a source-session/checkpoint reference. The source weights,
 
-    weights path. The source weights, optimizer state, and scheduler step
+    optimizer state, and scheduler step
 
     are restored by the service through the create operation.'
   signature: 'create_from_checkpoint(client: FineTuningSessionClient, *, checkpoint_path:
@@ -236,12 +247,13 @@ methods:
 
 
     Spec: `fb_result = session.forward_backward(batch, loss_fn="cross_entropy")`'
-  signature: 'forward_backward(batch: List[Datum], *, loss_fn: str | LossFn = LossFn.CROSS_ENTROPY,
-    loss_fn_config: LossFnConfig | None = None, **kwargs: Any) -> OperationResult'
+  signature: 'forward_backward(batch: List[Datum] | None = None, *, loss_fn: str |
+    LossFn = LossFn.CROSS_ENTROPY, loss_fn_config: LossFnConfig | None = None, text_only_input:
+    TextOnlyTrainingInput | None = None, **kwargs: Any) -> OperationResult'
   parameters:
   - name: batch
     description: List of <xref:azure.ai.finetuningsessions.models.Datum>.
-    isRequired: true
+    defaultValue: None
     types:
     - <xref:list>[<xref:azure.ai.finetuningsessions.models.Datum>]
   keywordOnlyParameters:
@@ -256,6 +268,16 @@ methods:
     defaultValue: None
     types:
     - <xref:azure.ai.finetuningsessions.models.LossFnConfig>
+    - <xref:None>
+  - name: text_only_input
+    description: 'Reference samples and scalar advantages, instead
+
+      of a token-native batch. Loss settings belong inside this object.
+
+      Reference training is never automatically re-POSTed.'
+    defaultValue: None
+    types:
+    - <xref:azure.ai.finetuningsessions.models.TextOnlyTrainingInput>
     - <xref:None>
   return:
     description: <xref:azure.ai.finetuningsessions.models.OperationResult>.
@@ -303,22 +325,23 @@ methods:
     capacity to a burst queued behind it. A 429 on submit is treated as\nhealthy backpressure\
     \ and retried in place \u2014 honoring `Retry-After` +\njitter \u2014 until `_SAMPLE_THROTTLE_TIMEOUT_SEC`,\
     \ then a typed\n`RateLimitedError` is raised."
-  signature: 'sample(prompt_tokens: List[int] | ModelInput, sampling_params: SamplingParams,
-    *, checkpoint_id: str, num_samples: int = 1, sampling_session_id: str | None =
-    None, seq_id: int | None = None, prompt_logprobs: bool = False, topk_prompt_logprobs:
-    int = 0, **kwargs: Any) -> OperationResult'
+  signature: 'sample(prompt_tokens: List[int] | ModelInput | None = None, sampling_params:
+    SamplingParams | None = None, *, checkpoint_id: str, text_only_input: TextOnlySampleInput
+    | None = None, num_samples: int = 1, sampling_session_id: str | None = None, seq_id:
+    int | None = None, prompt_logprobs: bool = False, topk_prompt_logprobs: int =
+    0, **kwargs: Any) -> OperationResult'
   parameters:
   - name: prompt_tokens
     description: 'Tokenised input prompt as a list of integer IDs, or a
 
       structured `ModelInput` for multimodal prompts.'
-    isRequired: true
+    defaultValue: None
     types:
     - <xref:list>[<xref:int>]
     - <xref:azure.ai.finetuningsessions.models.ModelInput>
   - name: sampling_params
     description: Generation parameters (max_tokens, temperature, etc.).
-    isRequired: true
+    defaultValue: None
     types:
     - <xref:azure.ai.finetuningsessions.models.SamplingParams>
   keywordOnlyParameters:
@@ -326,6 +349,14 @@ methods:
     description: Sampler checkpoint ID returned by `save_weights_for_sampler`.
     types:
     - <xref:str>
+  - name: text_only_input
+    description: 'Complete editable public message/tool history,
+
+      instead of prompt_tokens. No tokenizer or private history is used.'
+    defaultValue: None
+    types:
+    - <xref:azure.ai.finetuningsessions.models.TextOnlySampleInput>
+    - <xref:None>
   - name: num_samples
     description: Number of independent completions to generate. Default 1.
     defaultValue: '1'

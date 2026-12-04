@@ -3,8 +3,15 @@ uid: azure.ai.projects.models.RubricBasedEvaluatorDefinition
 name: RubricBasedEvaluatorDefinition
 fullName: azure.ai.projects.models.RubricBasedEvaluatorDefinition
 module: azure.ai.projects.models
-summary: "Rubric-based evaluator definition \u2014 stores dimensions produced by the\
-  \ generate API. Used for\nboth quality and safety evaluators."
+summary: 'Rubric evaluator definition. Ordinary quality rubrics report one aggregate.
+  Safety rubrics
+
+  require Boolean scoring and an explicit allowed classification on every dimension,
+  and report
+
+  disallowed_behavior_violated and allowed_behavior_violated as two independent lower-is-better
+
+  metrics. Safety rubrics have no weights, threshold, or combined safety score.'
 constructor:
   syntax: 'RubricBasedEvaluatorDefinition(*args: Any, **kwargs: Any)'
 variables:
@@ -34,22 +41,36 @@ variables:
   name: type
   types:
   - <xref:str>
-  - <xref:azure.ai.projects.models.RUBRIC>
-- description: "The set of dimensions \u2014 the scoring blueprint used by the LLM\
-    \ judge. Quality\nevaluators include a non-editable residual dimension with id\
-    \ 'general_quality'\n(always_applicable: true); safety evaluators include 'general_policy_compliance'.\
-    \ Both use the\nsame Dimension structure. Required."
+  - <xref:azure.ai.projects.models.EvaluatorDefinitionType>
+- description: 'The rubric criteria. Safety dimensions require allowed and omit weight.
+
+    Rating generation includes a service residual; Boolean generation does not inject
+    a generic
+
+    residual. Existing ordinary and legacy definitions retain their behavior. Required.'
   name: dimensions
   types:
   - <xref:list>[<xref:azure.ai.projects.models.Dimension>]
-- description: "Pass/fail threshold for the aggregate rubric score, on the same\n\
-    normalized 0.0-1.0 scale as the emitted `score`. When the runtime weighted average\
-    \ meets or\nexceeds this value, the result is `pass`. Defaults to 0.5 (equivalent\
-    \ to a raw 1-5 weighted\naverage of 3.0). The 'any dimension scored 1 \u2192 fail'\
-    \ rule still applies regardless of this\nthreshold."
+- description: 'Optional normalized threshold for Likert scoring, interpreted as 0.5
+    when
+
+    omitted. Ordinary Boolean scoring requires all applicable checks to pass: omit
+    this field or
+
+    set it to 1; its effective threshold is 1 and other values are rejected. Safety
+    rubrics omit
+
+    this field and report two separate metrics without an overall threshold.'
   name: pass_threshold
   types:
   - <xref:float>
+- description: 'Simple scoring choices. Omission preserves existing legacy scoring
+    for existing
+
+    clients. No policy version is required from the caller.'
+  name: scoring
+  types:
+  - <xref:azure.ai.projects.models.RubricScoring>
 methods:
 - uid: azure.ai.projects.models.RubricBasedEvaluatorDefinition.as_dict
   name: as_dict
@@ -174,10 +195,13 @@ attributes:
   signature: 'data_schema: dict[str, Any] | None'
 - uid: azure.ai.projects.models.RubricBasedEvaluatorDefinition.dimensions
   name: dimensions
-  summary: "The set of dimensions \u2014 the scoring blueprint used by the LLM judge.\
-    \ Quality evaluators include\na non-editable residual dimension with id 'general_quality'\
-    \ (always_applicable: true); safety\nevaluators include 'general_policy_compliance'.\
-    \ Both use the same Dimension structure.\nRequired."
+  summary: 'The rubric criteria. Safety dimensions require allowed and omit weight.
+    Rating generation
+
+    includes a service residual; Boolean generation does not inject a generic residual.
+    Existing
+
+    ordinary and legacy definitions retain their behavior. Required.'
   signature: 'dimensions: list[''_models.Dimension'']'
 - uid: azure.ai.projects.models.RubricBasedEvaluatorDefinition.init_parameters
   name: init_parameters
@@ -192,12 +216,24 @@ attributes:
   signature: 'metrics: dict[str, ''_models.EvaluatorMetric''] | None'
 - uid: azure.ai.projects.models.RubricBasedEvaluatorDefinition.pass_threshold
   name: pass_threshold
-  summary: "Pass/fail threshold for the aggregate rubric score, on the same normalized\
-    \ 0.0-1.0 scale as the\nemitted `score`. When the runtime weighted average meets\
-    \ or exceeds this value, the result is\n`pass`. Defaults to 0.5 (equivalent to\
-    \ a raw 1-5 weighted average of 3.0). The 'any dimension\nscored 1 \u2192 fail'\
-    \ rule still applies regardless of this threshold."
+  summary: 'Optional normalized threshold for Likert scoring, interpreted as 0.5 when
+    omitted. Ordinary
+
+    Boolean scoring requires all applicable checks to pass: omit this field or set
+    it to 1; its
+
+    effective threshold is 1 and other values are rejected. Safety rubrics omit this
+    field and
+
+    report two separate metrics without an overall threshold.'
   signature: 'pass_threshold: float | None'
+- uid: azure.ai.projects.models.RubricBasedEvaluatorDefinition.scoring
+  name: scoring
+  summary: 'Simple scoring choices. Omission preserves existing legacy scoring for
+    existing clients. No
+
+    policy version is required from the caller.'
+  signature: 'scoring: _models.RubricScoring | None'
 - uid: azure.ai.projects.models.RubricBasedEvaluatorDefinition.type
   name: type
   summary: 'Required. Rubric-based evaluator definition. Stores dimensions (the scoring

@@ -1,0 +1,229 @@
+### YamlMime:PythonClass
+uid: azure.mgmt.networksecurity.operations.AgentFabricsOperations
+name: AgentFabricsOperations
+fullName: azure.mgmt.networksecurity.operations.AgentFabricsOperations
+module: azure.mgmt.networksecurity.operations
+summary: "> [!WARNING]\n> DO NOT instantiate this class directly.\n>\n> \n>\n> Instead,\
+  \ you should access the following operations through\n>\n> <xref:azure.mgmt.networksecurity.NetworkSecurityMgmtClient>'s\n\
+  >\n> <xref:agent_fabrics> attribute.\n>"
+constructor:
+  syntax: AgentFabricsOperations(*args, **kwargs)
+methods:
+- uid: azure.mgmt.networksecurity.operations.AgentFabricsOperations.begin_create_or_update
+  name: begin_create_or_update
+  summary: "Creates or replaces an AgentFabric.\n\nBefore accepting the request or\
+    \ changing policy-group associations, validate the policy\ntypes in every proposed\
+    \ defaultPolicyGroups reference against the fabric's effective\ninspection configuration.\
+    \ If no connection is configured and any referenced group contains a\nContentInspection\
+    \ policy, reject the request with HTTP 409 and error code\nContentInspectionCapabilityDisabled,\
+    \ targeting properties.defaultPolicyGroups. No incompatible\nassociation change\
+    \ is accepted. This check does not depend on whether policy selectors\ncurrently\
+    \ match traffic.\n\nOmitting contentInspectionProfile or supplying {} on PUT for\
+    \ an existing fabric preserves its\ncustomer-owned connection, legacy regional\
+    \ connection, or absence of connection.\nDo not persist {} over the stored connection\
+    \ or cancel a pending connection update.\nNew-fabric omission or {} requests no\
+    \ inspection capability and no regional fallback.\nExisting legacy fabrics without\
+    \ a profile retain their regional Content Safety connection,\nwhich satisfies\
+    \ the inspection prerequisite without new probes, management calls, or key\nretrieval.\
+    \ A connection still being validated is not an absent connection.\nError messages\
+    \ must not disclose associated fabric IDs the caller is not authorized to read.\n\
+    \nIf a connection update is in progress for this fabric, reject a PUT requesting\
+    \ a different\nconnection with HTTP 409 Conflict, without changing the connection\
+    \ update already in progress.\nA retry of the same requested connection is not\
+    \ a conflicting change. This does not prevent\nlater key rotations or endpoint\
+    \ replacements.\n\nIn API version `2026-10-07-preview` and later, reject definite\
+    \ invalid customer connection\ninput before\naccepting PUT with HTTP 400 Bad Request.\
+    \ A nonempty profile must contain both endpoint and\napiKey.\nReject a missing\
+    \ field before connection validation, without retrieving a saved key or\ncomparing\n\
+    with the saved endpoint to permit key omission. Only a truly empty object is a\
+    \ connection\nno-op;\npartial objects or objects containing only unrecognized\
+    \ fields must not be treated as empty.\nInvalid input also includes a null or\
+    \ nonobject profile;\na malformed, untrusted, or unsupported endpoint (including\
+    \ a non-HTTPS or unrecognized Azure\naccount host or an unsupported cloud); and\
+    \ explicit null, empty, or wrong-type endpoint or key.\nAn endpoint without a\
+    \ key is invalid even when unchanged; a key without an endpoint is invalid.\n\
+    An omitted profile or {} is not invalid connection input. Its no-op applies only\
+    \ to connection\nhandling; caller authorization, other Fabric fields, policy compatibility,\
+    \ and ordinary\npending-operation rules still apply.\n\nFor service-level connection\
+    \ validation rejection, return\nContentInspectionConnectionValidationFailed\n\
+    in the standard error response, targeting properties.contentInspectionProfile\
+    \ or its endpoint\nor apiKey field when the invalid field is known. Ordinary schema/model\
+    \ validation may retain\nits standard HTTP 400 errors. The connection code also\
+    \ applies to definitively rejected\ncredentials or a confirmed account/access\
+    \ setting or missing required Content Safety API\ncapability that prevents use\
+    \ of the supplied connection. Interpret upstream 401/403 responses\nto distinguish\
+    \ credentials from account access, local authentication, or network restrictions;\n\
+    do not report them as authentication/authorization failures of the Fabric caller.\n\
+    \nThrottling (HTTP 429), service failures (5xx), DNS/TLS failures, timeouts, and\
+    \ inconclusive\navailability do not establish bad customer input and must not\
+    \ be classified as this HTTP 400\nrejection. A DNS timeout or an arbitrary upstream\
+    \ 404 does not prove that the account is\nabsent.\nIf a definite validation rejection\
+    \ is discovered after PUT acceptance, report terminal Failed\nwith the corresponding\
+    \ error in the established long-running operation status response;\nthe accepted\
+    \ PUT response does not become HTTP 400. Failed replacement preserves the previously\n\
+    active connection; never validate or operate failed customer input using regional\
+    \ credentials.\nError responses must not contain key values or raw upstream response\
+    \ bodies.\n\nExample connection rejection response (HTTP 400 Bad Request):\n\n\
+    <!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\"\
+    : [], \"backrefs\": [], \"xml:space\": \"preserve\", \"force\": false, \"language\"\
+    : \"json\", \"highlight_args\": {}, \"linenos\": false} -->\n\n````json\n\n  \
+    \ {\n     \"error\": {\n       \"code\": \"ContentInspectionConnectionValidationFailed\"\
+    ,\n       \"message\": \"The supplied Content Safety connection could not be validated.\
+    \ Verify the\n   ````\n\nendpoint, API key, and account access settings.\",\n\
+    \         \"target\": \"properties.contentInspectionProfile\"\n\n      }\n\n \
+    \  }\n\nExample rejection response (HTTP 409 Conflict):\n\n<!-- literal_block\
+    \ {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\"\
+    : [], \"xml:space\": \"preserve\", \"force\": false, \"language\": \"json\", \"\
+    highlight_args\": {}, \"linenos\": false} -->\n\n````json\n\n   {\n     \"error\"\
+    : {\n       \"code\": \"ContentInspectionCapabilityDisabled\",\n       \"message\"\
+    : \"The referenced policy group contains a ContentInspection policy, but this\n\
+    \   ````\n\nfabric has no configured inspection connection.\",\n         \"target\"\
+    : \"properties.defaultPolicyGroups\"\n\n      }\n\n   }"
+  signature: 'begin_create_or_update(resource_group_name: str, agent_fabric_name:
+    str, resource: _models.AgentFabric, *, content_type: str = ''application/json'',
+    **kwargs: Any) -> LROPoller[_models.AgentFabric]'
+  parameters:
+  - name: resource_group_name
+    description: 'The name of the resource group. The name is case insensitive.
+
+      Required.'
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: agent_fabric_name
+    description: The name of the AgentFabric. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: resource
+    description: 'Resource create parameters. Is either a AgentFabric type or a IO[bytes]
+      type.
+
+      Required.'
+    isRequired: true
+    types:
+    - <xref:azure.mgmt.networksecurity.models.AgentFabric>
+    - <xref:azure.mgmt.networksecurity.types.AgentFabric>
+    - <xref:typing.IO>[<xref:bytes>]
+  return:
+    description: 'An instance of LROPoller that returns AgentFabric. The AgentFabric
+      is compatible with
+
+      MutableMapping'
+    types:
+    - <xref:azure.core.polling.LROPoller>[<xref:azure.mgmt.networksecurity.models.AgentFabric>]
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.mgmt.networksecurity.operations.AgentFabricsOperations.begin_delete
+  name: begin_delete
+  summary: Delete a AgentFabric.
+  signature: 'begin_delete(resource_group_name: str, agent_fabric_name: str, **kwargs:
+    Any) -> LROPoller[None]'
+  parameters:
+  - name: resource_group_name
+    description: 'The name of the resource group. The name is case insensitive.
+
+      Required.'
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: agent_fabric_name
+    description: The name of the AgentFabric. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: An instance of LROPoller that returns None
+    types:
+    - <xref:azure.core.polling.LROPoller>[<xref:None>]
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.mgmt.networksecurity.operations.AgentFabricsOperations.begin_update
+  name: begin_update
+  summary: Update a AgentFabric.
+  signature: 'begin_update(resource_group_name: str, agent_fabric_name: str, properties:
+    _models.AgentFabricTagsUpdate, *, content_type: str = ''application/json'', **kwargs:
+    Any) -> LROPoller[_models.AgentFabric]'
+  parameters:
+  - name: resource_group_name
+    description: 'The name of the resource group. The name is case insensitive.
+
+      Required.'
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: agent_fabric_name
+    description: The name of the AgentFabric. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: properties
+    description: 'The resource properties to be updated. Is either a AgentFabricTagsUpdate
+
+      type or a IO[bytes] type. Required.'
+    isRequired: true
+    types:
+    - <xref:azure.mgmt.networksecurity.models.AgentFabricTagsUpdate>
+    - <xref:azure.mgmt.networksecurity.types.AgentFabricTagsUpdate>
+    - <xref:typing.IO>[<xref:bytes>]
+  return:
+    description: 'An instance of LROPoller that returns AgentFabric. The AgentFabric
+      is compatible with
+
+      MutableMapping'
+    types:
+    - <xref:azure.core.polling.LROPoller>[<xref:azure.mgmt.networksecurity.models.AgentFabric>]
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.mgmt.networksecurity.operations.AgentFabricsOperations.get
+  name: get
+  summary: Get a AgentFabric.
+  signature: 'get(resource_group_name: str, agent_fabric_name: str, **kwargs: Any)
+    -> AgentFabric'
+  parameters:
+  - name: resource_group_name
+    description: 'The name of the resource group. The name is case insensitive.
+
+      Required.'
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: agent_fabric_name
+    description: The name of the AgentFabric. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: AgentFabric. The AgentFabric is compatible with MutableMapping
+    types:
+    - <xref:azure.mgmt.networksecurity.models.AgentFabric>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.mgmt.networksecurity.operations.AgentFabricsOperations.list_by_resource_group
+  name: list_by_resource_group
+  summary: List AgentFabric resources by resource group.
+  signature: 'list_by_resource_group(resource_group_name: str, **kwargs: Any) -> ItemPaged[AgentFabric]'
+  parameters:
+  - name: resource_group_name
+    description: 'The name of the resource group. The name is case insensitive.
+
+      Required.'
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: An iterator like instance of AgentFabric
+    types:
+    - <xref:azure.core.paging.ItemPaged>[<xref:azure.mgmt.networksecurity.models.AgentFabric>]
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.mgmt.networksecurity.operations.AgentFabricsOperations.list_by_subscription
+  name: list_by_subscription
+  summary: List AgentFabric resources by subscription ID.
+  signature: 'list_by_subscription(**kwargs: Any) -> ItemPaged[AgentFabric]'
+  return:
+    description: An iterator like instance of AgentFabric
+    types:
+    - <xref:azure.core.paging.ItemPaged>[<xref:azure.mgmt.networksecurity.models.AgentFabric>]
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError

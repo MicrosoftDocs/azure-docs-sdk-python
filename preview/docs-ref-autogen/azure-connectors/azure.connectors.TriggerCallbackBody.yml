@@ -1,0 +1,86 @@
+### YamlMime:PythonClass
+uid: azure.connectors.TriggerCallbackBody
+name: TriggerCallbackBody
+fullName: azure.connectors.TriggerCallbackBody
+module: azure.connectors
+summary: "Inner body of the Connector Namespace trigger callback, containing the\n\
+  array of trigger items.\n\nDeserialization handles both batch and single-item JSON\
+  \ shapes:\n\n* Batch (splitOn disabled): `{\"value\": [...items...]}` \n\n* Single-item\
+  \ (splitOn enabled): `{...item properties...}` \n\nBoth shapes are normalized into\
+  \ the `value` list."
+constructor:
+  syntax: 'TriggerCallbackBody(value: List[T] | None = None)'
+  parameters:
+  - name: value
+    defaultValue: None
+methods:
+- uid: azure.connectors.TriggerCallbackBody.from_dict
+  name: from_dict
+  summary: "Parse a dictionary into a TriggerCallbackBody, handling both batch and\n\
+    single-item shapes.\n\nThe Connector Namespace delivers trigger callbacks in two\
+    \ shapes depending\non the trigger configuration's splitOn setting:\n\n* Batch\
+    \ (splitOn disabled): `{\"value\": [...items...]}` \n\n* Single-item (splitOn\
+    \ enabled): `{...item properties...}` \n\nThis method transparently normalizes\
+    \ both shapes into `value` as a list."
+  signature: 'from_dict(data: dict[str, Any] | None, item_parser: Callable[[dict[str,
+    Any]], T] | None = None) -> TriggerCallbackBody[T] | None'
+  parameters:
+  - name: data
+    description: The dictionary to parse, or None.
+    isRequired: true
+  - name: item_parser
+    description: 'Optional callable to convert each item dict to type T.
+
+      If not provided, items are returned as-is (dict).'
+    defaultValue: None
+  return:
+    description: A TriggerCallbackBody instance, or None if data is None.
+  examples:
+  - '
+
+    ```
+
+
+    >>> # Batch shape
+
+    >>> batch_data = {"value": [{"id": "1"}, {"id": "2"}]}
+
+    >>> body = TriggerCallbackBody.from_dict(batch_data)
+
+    >>> len(body.value)
+
+    2
+
+    ```
+
+
+
+    ```
+
+
+    >>> # Single-item shape
+
+    >>> single_data = {"id": "1", "subject": "Test"}
+
+    >>> body = TriggerCallbackBody.from_dict(single_data)
+
+    >>> len(body.value)
+
+    1
+
+    ```
+
+    '
+attributes:
+- uid: azure.connectors.TriggerCallbackBody.value
+  name: value
+  summary: 'The list of trigger items delivered by the connector trigger.
+
+    Contains all items regardless of whether the callback arrived in batch or
+
+    single-item shape. May be None when the source payload contained an explicit
+
+    `"value": null` property (or a null body), so consumers should null-check
+
+    before iterating.'
+  signature: 'value: List[T] | None = None'

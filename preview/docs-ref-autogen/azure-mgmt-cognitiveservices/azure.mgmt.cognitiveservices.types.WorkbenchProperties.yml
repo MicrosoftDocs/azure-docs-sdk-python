@@ -7,28 +7,57 @@ summary: Properties for a Workbench resource.
 constructor:
   syntax: WorkbenchProperties()
 variables:
-- description: 'ARM resource ID of the parent cluster that hosts this workbench.
+- description: 'Resource ID of the Foundry Compute or virtual cluster that hosts this
 
-    Required.'
+    workbench. Changing the cluster requires the workbench to be stopped. Required.'
   name: targetClusterId
   types:
   - <xref:str>
-- description: Container image URI (e.g., MCR or ACR image path) for the workbench.
-    Required.
+- description: 'Container image URI (e.g., MCR or ACR image path) for the workbench.
+    Immutable
+
+    after creation. Required.'
   name: imageLink
   types:
   - <xref:str>
+- description: 'For virtual clusters, an exact Singularity instance type or a full-node
+
+    Azure VM size. If omitted on creation, defaults to Singularity.D4_v3. Foundry
+    Compute ignores
+
+    this override and uses the pool configuration. Changing the instance type requires
+    the
+
+    workbench to be stopped.'
+  name: instanceType
+  types:
+  - <xref:str>
+- description: 'GPU count for GPU pools or vCPU count for CPU pools. Must be 1, 2,
+    4, 8, or a
+
+    positive multiple of 8. A full-node Azure VM size permits partition selection;
+    omission uses
+
+    the full node. For an exact Singularity instance type, a supplied count must match
+    that type;
+
+    the Singularity.D4_v3 fallback accepts 4.'
+  name: gpuCount
+  types:
+  - <xref:int>
 - description: 'ISO 8601 duration before the idle workbench is automatically shut
 
     down (e.g., ''PT30M'').'
   name: idleTimeBeforeShutdown
   types:
   - <xref:str>
-- description: The dataset ID to mount for the workbench.
+- description: The dataset ID to mount for the workbench. Set only during creation.
   name: datasetId
   types:
   - <xref:str>
-- description: SSH configuration for remote access to the workbench.
+- description: 'SSH configuration for remote access to the workbench. Set only during
+
+    creation.'
   name: sshSettings
   types:
   - <xref:<xref:"SshSettings">>
@@ -40,15 +69,24 @@ variables:
   name: webEndpoint
   types:
   - <xref:str>
-- description: 'Provisioning state of the workbench resource. Known values are:
+- description: 'Provisioning state of the workbench resource, independent of runtime
 
-    "Accepted", "Succeeded", "Failed", "Canceled", "Deleting", "Scaling", "Disabled",
-    "Starting",
-
-    "Stopping", "Restarting", and "Stopped".'
+    lifecycle status. Known values are: "Creating", "Succeeded", "Failed", and "Canceled".'
   name: provisioningState
   types:
-  - <xref:typing.Union>[<xref:str>, <xref:"ComputeProvisioningState">]
+  - <xref:typing.Union>[<xref:str>, <xref:"WorkbenchProvisioningState">]
+- description: 'Runtime lifecycle status of the workbench. Independent of resource
+    provisioning;
+
+    start, stop, restart, and runtime health changes do not change provisioningState.
+    Known values
+
+    are: "Unknown", "Creating", "Starting", "Running", "Stopping", "Stopped", "Restarting",
+
+    "Updating", "Deleting", and "Failed".'
+  name: status
+  types:
+  - <xref:typing.Union>[<xref:str>, <xref:"WorkbenchStatus">]
 - description: Error details for the workbench resource.
   name: errors
   types:
@@ -68,12 +106,24 @@ attributes:
   signature: 'creationTime: str'
 - uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.datasetId
   name: datasetId
-  summary: The dataset ID to mount for the workbench.
+  summary: The dataset ID to mount for the workbench. Set only during creation.
   signature: 'datasetId: str'
 - uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.errors
   name: errors
   summary: Error details for the workbench resource.
   signature: 'errors: list[''ErrorDetail'']'
+- uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.gpuCount
+  name: gpuCount
+  summary: 'GPU count for GPU pools or vCPU count for CPU pools. Must be 1, 2, 4,
+    8, or a positive multiple
+
+    of 8. A full-node Azure VM size permits partition selection; omission uses the
+    full node. For
+
+    an exact Singularity instance type, a supplied count must match that type; the
+
+    Singularity.D4_v3 fallback accepts 4.'
+  signature: 'gpuCount: int'
 - uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.idleTimeBeforeShutdown
   name: idleTimeBeforeShutdown
   summary: ISO 8601 duration before the idle workbench is automatically shut down
@@ -81,23 +131,51 @@ attributes:
   signature: 'idleTimeBeforeShutdown: str'
 - uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.imageLink
   name: imageLink
-  summary: Container image URI (e.g., MCR or ACR image path) for the workbench. Required.
+  summary: 'Container image URI (e.g., MCR or ACR image path) for the workbench. Immutable
+    after creation.
+
+    Required.'
   signature: 'imageLink: Required[str]'
+- uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.instanceType
+  name: instanceType
+  summary: 'For virtual clusters, an exact Singularity instance type or a full-node
+    Azure VM size. If
+
+    omitted on creation, defaults to Singularity.D4_v3. Foundry Compute ignores this
+    override and
+
+    uses the pool configuration. Changing the instance type requires the workbench
+    to be stopped.'
+  signature: 'instanceType: str'
 - uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.provisioningState
   name: provisioningState
-  summary: '"Accepted", "Succeeded",
+  summary: 'Provisioning state of the workbench resource, independent of runtime lifecycle
+    status. Known
 
-    "Failed", "Canceled", "Deleting", "Scaling", "Disabled", "Starting", "Stopping",
-
-    "Restarting", and "Stopped".'
-  signature: 'provisioningState: str | ComputeProvisioningState'
+    values are: "Creating", "Succeeded", "Failed", and "Canceled".'
+  signature: 'provisioningState: str | WorkbenchProvisioningState'
 - uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.sshSettings
   name: sshSettings
-  summary: SSH configuration for remote access to the workbench.
+  summary: SSH configuration for remote access to the workbench. Set only during creation.
   signature: 'sshSettings: SshSettings'
+- uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.status
+  name: status
+  summary: 'Runtime lifecycle status of the workbench. Independent of resource provisioning;
+    start, stop,
+
+    restart, and runtime health changes do not change provisioningState. Known values
+    are:
+
+    "Unknown", "Creating", "Starting", "Running", "Stopping", "Stopped",
+
+    "Restarting", "Updating", "Deleting", and "Failed".'
+  signature: 'status: str | WorkbenchStatus'
 - uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.targetClusterId
   name: targetClusterId
-  summary: ARM resource ID of the parent cluster that hosts this workbench. Required.
+  summary: 'Resource ID of the Foundry Compute or virtual cluster that hosts this
+    workbench. Changing the
+
+    cluster requires the workbench to be stopped. Required.'
   signature: 'targetClusterId: Required[str]'
 - uid: azure.mgmt.cognitiveservices.types.WorkbenchProperties.webEndpoint
   name: webEndpoint

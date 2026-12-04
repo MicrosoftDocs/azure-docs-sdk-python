@@ -13,13 +13,16 @@ summary: 'Platform-supplied, request-scoped identity context.
   (e.g. local development, or `call_id` under protocol version `1.0.0`).'
 constructor:
   syntax: 'FoundryAgentRequestContext(*, call_id: str | None = None, user_id: str
-    | None = None, session_id: str | None = None)'
+    | None = None, session_id: str | None = None, original_subject: FoundryOriginalSubject
+    | None = None)'
   keywordOnlyParameters:
   - name: call_id
     defaultValue: None
   - name: user_id
     defaultValue: None
   - name: session_id
+    defaultValue: None
+  - name: original_subject
     defaultValue: None
 variables:
 - description: 'Opaque per-request call identifier from `x-agent-foundry-call-id`
@@ -38,7 +41,70 @@ variables:
   name: session_id
   types:
   - <xref:str> | <xref:None>
+- description: Optional invocation-local attribution assertions.
+  name: original_subject
+  types:
+  - <xref:azure.ai.agentserver.core.FoundryOriginalSubject> | <xref:None>
 methods:
+- uid: azure.ai.agentserver.core.FoundryAgentRequestContext.model_attribution_headers
+  name: model_attribution_headers
+  summary: '> [!NOTE]
+
+    > This is an experimental method, and may change at any time.
+
+    >
+
+
+    Build draft headers for an explicitly supported model integration.
+
+
+    Pass the result as per-call headers, never shared client defaults. Only
+
+    use this for a model endpoint whose owner has enabled this contract.
+
+    Do not send these assertions to external/BYO endpoints, storage, tools,
+
+    or arbitrary URLs. No client is patched automatically.
+
+
+    Existing headers and unrelated baggage are copied, not mutated. Reserved
+
+    subject assertions are replaced case-insensitively, or removed when the
+
+    invocation has no subject. The full quoted dictionary is emitted only
+
+    in one baggage member, percent-encoded once. Standalone subject headers
+
+    are inbound platform metadata and are not forwarded to the model.
+
+
+    Partial, empty, HTTP-unsafe, or oversized tuples raise instead of silently
+
+    becoming an unattributed model call. The quoted tuple is limited to 256
+
+    characters and merged baggage to 1024 when a subject is supplied. Values,
+
+    including non-user/unknown classifications, are not normalized here.
+
+    Durable restore and detached work have no attribution support in this draft.'
+  signature: 'model_attribution_headers(headers: Mapping[str, str] | None = None)
+    -> dict[str, str]'
+  parameters:
+  - name: headers
+    description: Optional existing per-call headers, including Foundry baggage.
+    defaultValue: None
+    types:
+    - <xref:typing.Mapping>[<xref:str>, <xref:str>]
+    - <xref:None>
+  return:
+    description: A fresh per-call header mapping; model credentials are unchanged.
+    types:
+    - <xref:dict>[<xref:str>, <xref:str>]
+  exceptions:
+  - type: ValueError
+    description: 'The supplied tuple is incomplete, HTTP-unsafe, or
+
+      exceeds the subject or merged baggage transport limit.'
 - uid: azure.ai.agentserver.core.FoundryAgentRequestContext.platform_headers
   name: platform_headers
   summary: "Build the platform identity headers to forward on outbound 1P calls.\n\
@@ -58,6 +124,8 @@ methods:
 attributes:
 - uid: azure.ai.agentserver.core.FoundryAgentRequestContext.call_id
   name: call_id
+- uid: azure.ai.agentserver.core.FoundryAgentRequestContext.original_subject
+  name: original_subject
 - uid: azure.ai.agentserver.core.FoundryAgentRequestContext.session_id
   name: session_id
 - uid: azure.ai.agentserver.core.FoundryAgentRequestContext.user_id

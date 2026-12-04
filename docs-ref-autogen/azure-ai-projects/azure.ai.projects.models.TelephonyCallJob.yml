@@ -10,43 +10,23 @@ variables:
 - description: The phone destination to call. Required.
   name: destination
   types:
-  - <xref:azure.ai.projects.models.TelephonyOutboundDestination>
-- description: 'The Foundry connection name in the current project used to originate
-    the
+  - <xref:azure.ai.projects.models.TelephonyAddress>
+- description: 'Same-project Twilio, ACS/Teams Phone extensibility or SipOutbound
 
-    call. Its category selects Twilio or Azure Communication Services / Teams Phone
-    Extension. No
+    connection; no inbound binding needed. SIP requires CustomKeys and a DNS target,
+    revalidated
 
-    inbound telephony binding is required. Required.'
+    before dialing, not a connectivity guarantee. Required.'
   name: connection_name
-  types:
-  - <xref:str>
-- description: 'The caller identity used to originate the call. For a Twilio connection,
-    provide
-
-    an authorized E.164 phone number. For an Azure Communication Services / Teams
-    Phone Extension
-
-    connection, provide the Teams Resource Account object ID. The identity type is
-    inferred from
-
-    the connection category; originating does not change inbound routing. Required.'
-  name: source
   types:
   - <xref:str>
 - description: An optional customer-declared purpose for placing the call.
   name: purpose
   types:
   - <xref:str>
-- description: 'Structured input values available to the agent and greeting for this
+- description: 'Agent/greeting inputs, including nested JSON and null. Agent schemas,
 
-    call. Agent-declared inputs are validated against their schemas; omitted optional
-    inputs may
-
-    use their Agent-defined default values, while omitted required inputs are rejected.
-    Additional
-
-    inputs remain available as dynamic template variables.'
+    required fields and defaults apply.'
   name: structured_inputs
   types:
   - <xref:dict>[<xref:str>, <xref:any>]
@@ -56,13 +36,6 @@ variables:
   - <xref:azure.ai.projects.models.TelephonyCallJobSchedule>
 - description: The service-generated call-job identifier. Required.
   name: id
-  types:
-  - <xref:str>
-- description: 'The object type. Always `telephony.call_job`. Required. Default value
-    is
-
-    "telephony.call_job".'
-  name: object
   types:
   - <xref:str>
 - description: The name of the voice agent used at execution time. Required.
@@ -83,7 +56,9 @@ variables:
   name: cancellation
   types:
   - <xref:azure.ai.projects.models.TelephonyCallJobCancellation>
-- description: The frozen provider-attempt retry policy. Required.
+- description: 'Frozen retry policy. Omission at creation returns fixed_interval with
+
+    max_attempts=1 and interval=0 seconds: one initial attempt, no retry. Required.'
   name: retry_policy
   types:
   - <xref:azure.ai.projects.models.TelephonyOutboundRetryPolicy>
@@ -137,6 +112,19 @@ variables:
   name: updated_at
   types:
   - <xref:datetime.datetime>
+- description: 'Caller identity: phone_number for Twilio/SIP, or a teams resource-account
+    GUID
+
+    for ACS/Teams Phone extensibility. No sip source URI. Required.'
+  name: source
+  types:
+  - <xref:azure.ai.projects.models.TelephonyAddress>
+- description: 'Owning Campaign, absent for direct calls. Instance-bound despite name
+
+    reuse; Campaign deletion hides then removes its jobs.'
+  name: campaign_name
+  types:
+  - <xref:str>
 methods:
 - uid: azure.ai.projects.models.TelephonyCallJob.as_dict
   name: as_dict
@@ -260,19 +248,26 @@ attributes:
   name: attempt_count
   summary: The number of provider attempts created so far. Required.
   signature: 'attempt_count: int'
+- uid: azure.ai.projects.models.TelephonyCallJob.campaign_name
+  name: campaign_name
+  summary: 'Owning Campaign, absent for direct calls. Instance-bound despite name
+    reuse; Campaign deletion
+
+    hides then removes its jobs.'
+  signature: 'campaign_name: str | None'
 - uid: azure.ai.projects.models.TelephonyCallJob.cancellation
   name: cancellation
   summary: The recorded cancellation request, when cancellation was requested.
   signature: 'cancellation: _models.TelephonyCallJobCancellation | None'
 - uid: azure.ai.projects.models.TelephonyCallJob.connection_name
   name: connection_name
-  summary: 'The Foundry connection name in the current project used to originate the
-    call. Its category
+  summary: 'Same-project Twilio, ACS/Teams Phone extensibility or SipOutbound connection;
+    no inbound
 
-    selects Twilio or Azure Communication Services / Teams Phone Extension. No inbound
-    telephony
+    binding needed. SIP requires CustomKeys and a DNS target, revalidated before dialing,
+    not a
 
-    binding is required. Required.'
+    connectivity guarantee. Required.'
   signature: 'connection_name: str'
 - uid: azure.ai.projects.models.TelephonyCallJob.created_at
   name: created_at
@@ -281,7 +276,7 @@ attributes:
 - uid: azure.ai.projects.models.TelephonyCallJob.destination
   name: destination
   summary: The phone destination to call. Required.
-  signature: 'destination: _models.TelephonyOutboundDestination'
+  signature: 'destination: _models.TelephonyAddress'
 - uid: azure.ai.projects.models.TelephonyCallJob.id
   name: id
   summary: The service-generated call-job identifier. Required.
@@ -290,20 +285,16 @@ attributes:
   name: next_attempt_at
   summary: The Unix timestamp in seconds at which the next retry becomes eligible.
   signature: 'next_attempt_at: datetime | None'
-- uid: azure.ai.projects.models.TelephonyCallJob.object
-  name: object
-  summary: 'The object type. Always `telephony.call_job`. Required. Default value
-    is
-
-    "telephony.call_job".'
-  signature: 'object: Literal[''telephony.call_job'']'
 - uid: azure.ai.projects.models.TelephonyCallJob.purpose
   name: purpose
   summary: An optional customer-declared purpose for placing the call.
   signature: 'purpose: str | None'
 - uid: azure.ai.projects.models.TelephonyCallJob.retry_policy
   name: retry_policy
-  summary: The frozen provider-attempt retry policy. Required.
+  summary: 'Frozen retry policy. Omission at creation returns fixed_interval with
+    max_attempts=1 and
+
+    interval=0 seconds: one initial attempt, no retry. Required.'
   signature: 'retry_policy: _models.TelephonyOutboundRetryPolicy'
 - uid: azure.ai.projects.models.TelephonyCallJob.revision
   name: revision
@@ -315,17 +306,10 @@ attributes:
   signature: 'schedule: _models.TelephonyCallJobSchedule | None'
 - uid: azure.ai.projects.models.TelephonyCallJob.source
   name: source
-  summary: 'The caller identity used to originate the call. For a Twilio connection,
-    provide an authorized
+  summary: 'phone_number for Twilio/SIP, or a teams resource-account GUID for ACS/Teams
 
-    E.164 phone number. For an Azure Communication Services / Teams Phone Extension
-    connection,
-
-    provide the Teams Resource Account object ID. The identity type is inferred from
-    the connection
-
-    category; originating does not change inbound routing. Required.'
-  signature: 'source: str'
+    Phone extensibility. No sip source URI. Required.'
+  signature: 'source: _models.TelephonyAddress'
 - uid: azure.ai.projects.models.TelephonyCallJob.status
   name: status
   summary: '"accepted",
@@ -338,16 +322,10 @@ attributes:
   signature: 'status: str | _models.TelephonyCallJobStatus'
 - uid: azure.ai.projects.models.TelephonyCallJob.structured_inputs
   name: structured_inputs
-  summary: 'Structured input values available to the agent and greeting for this call.
-    Agent-declared
+  summary: 'Agent/greeting inputs, including nested JSON and null. Agent schemas,
+    required fields and
 
-    inputs are validated against their schemas; omitted optional inputs may use their
-    Agent-defined
-
-    default values, while omitted required inputs are rejected. Additional inputs
-    remain available
-
-    as dynamic template variables.'
+    defaults apply.'
   signature: 'structured_inputs: dict[str, Any] | None'
 - uid: azure.ai.projects.models.TelephonyCallJob.terminal_reason
   name: terminal_reason

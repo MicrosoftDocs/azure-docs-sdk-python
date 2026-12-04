@@ -5,8 +5,7 @@ fullName: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost
 module: azure.ai.agentserver.invocations.voice
 summary: '> [!NOTE]
 
-  > This is an experimental class, and may change at any time. Please see [https://aka.ms/azure-ai-agentserver-experimental](https://aka.ms/azure-ai-agentserver-experimental)
-  for more information.
+  > This is an experimental class, and may change at any time.
 
   >
 
@@ -19,6 +18,13 @@ summary: '> [!NOTE]
   Agent code owns IDs, application tasks, response lifecycle, terminal-event
 
   correlation, cancellation, history, and reconnect restoration.
+
+
+  Both `/invocations_ws` and `/voice_conversation_engine` expose the same typed
+
+  event relay. The legacy route and message handshake version `1.0` are
+
+  unchanged. Hosted agent protocol declarations are configured separately.
 
 
   Default Voice observability enables sensitive Agent Framework
@@ -34,27 +40,30 @@ constructor:
   syntax: 'VoiceAgentServerHost(*, openapi_spec: dict[str, Any] | None = None, asyncapi_spec_json:
     dict[str, Any] | None = None, asyncapi_spec_yaml: str | None = None, **kwargs:
     Any)'
-  parameters:
-  - name: openapi_spec
-    description: Optional OpenAPI document inherited from Invocations.
-    isRequired: true
-  - name: asyncapi_spec_json
-    description: Optional AsyncAPI JSON document.
-    isRequired: true
-  - name: asyncapi_spec_yaml
-    description: Optional AsyncAPI YAML document.
-    isRequired: true
-  - name: kwargs
-    description: Remaining <xref:azure.ai.agentserver.invocations.voice.InvocationAgentServerHost>
-      options.
-    isRequired: true
   keywordOnlyParameters:
   - name: openapi_spec
+    description: Optional OpenAPI document inherited from Invocations.
     defaultValue: None
+    types:
+    - <xref:dict>[<xref:str>, <xref:typing.Any>]
+    - <xref:None>
   - name: asyncapi_spec_json
+    description: Optional AsyncAPI JSON document.
     defaultValue: None
+    types:
+    - <xref:dict>[<xref:str>, <xref:typing.Any>]
+    - <xref:None>
   - name: asyncapi_spec_yaml
+    description: Optional AsyncAPI YAML document.
     defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:None>
+  - name: '**kwargs'
+    description: Remaining <xref:azure.ai.agentserver.invocations.voice.InvocationAgentServerHost>
+      options.
+    types:
+    - <xref:dict>[<xref:str>, <xref:typing.Any>]
 methods:
 - uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.add_exception_handler
   name: add_exception_handler
@@ -109,6 +118,48 @@ methods:
     defaultValue: None
   - name: include_in_schema
     defaultValue: 'True'
+- uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.after_restore_handler
+  name: after_restore_handler
+  summary: 'Register a function to rebuild process state after snapshot restore.
+
+
+    Environment overrides are applied before the function is called.
+
+    Enabled resilient tasks are prepared for submission inside the handler.
+
+    Automatic initial recovery follows the handler so application dependencies
+
+    can be rebuilt before recovered tasks execute.'
+  signature: 'after_restore_handler(fn: Callable[[AgentSessionContext], Awaitable[None]])
+    -> Callable[[AgentSessionContext], Awaitable[None]]'
+  parameters:
+  - name: fn
+    description: Async function called with the restored session context.
+    isRequired: true
+    types:
+    - <xref:typing.Callable>[[<xref:AgentSessionContext>], <xref:typing.Awaitable>[<xref:None>]]
+  return:
+    description: The original function (unmodified).
+    types:
+    - <xref:typing.Callable>[[<xref:AgentSessionContext>], <xref:typing.Awaitable>[<xref:None>]]
+- uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.before_snapshot_handler
+  name: before_snapshot_handler
+  summary: 'Register a function to release process state before a memory snapshot.
+
+
+    The hook is serialized and runs at most once for each snapshot cycle.'
+  signature: 'before_snapshot_handler(fn: Callable[[], Awaitable[None]]) -> Callable[[],
+    Awaitable[None]]'
+  parameters:
+  - name: fn
+    description: Async function called before the platform captures the process.
+    isRequired: true
+    types:
+    - <xref:typing.Callable>[[], <xref:typing.Awaitable>[<xref:None>]]
+  return:
+    description: The original function (unmodified).
+    types:
+    - <xref:typing.Callable>[[], <xref:typing.Awaitable>[<xref:None>]]
 - uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.build_middleware_stack
   name: build_middleware_stack
   signature: build_middleware_stack() -> Callable[[MutableMapping[str, Any], Callable[[],
@@ -208,21 +259,6 @@ methods:
     isRequired: true
   - name: name
     defaultValue: None
-- uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.on_barge_in
-  name: on_barge_in
-  summary: Register the `barge_in` callback.
-  signature: 'on_barge_in(callback: Callable[[Session, BargeIn], Awaitable[None]])
-    -> Callable[[Session, BargeIn], Awaitable[None]]'
-  parameters:
-  - name: callback
-    description: Async callback receiving the thin Session and event.
-    isRequired: true
-    types:
-    - <xref:BargeInCallback>
-  return:
-    description: The callback, unchanged.
-    types:
-    - <xref:BargeInCallback>
 - uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.on_connection_terminating
   name: on_connection_terminating
   summary: 'Register a synchronous signal that the connection handler is exiting.
@@ -359,6 +395,21 @@ methods:
     description: The callback, unchanged.
     types:
     - <xref:SessionStartCallback>
+- uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.on_user_barge_in
+  name: on_user_barge_in
+  summary: Register the `user.barge_in` callback.
+  signature: 'on_user_barge_in(callback: Callable[[Session, UserBargeIn], Awaitable[None]])
+    -> Callable[[Session, UserBargeIn], Awaitable[None]]'
+  parameters:
+  - name: callback
+    description: Async callback receiving the thin Session and event.
+    isRequired: true
+    types:
+    - <xref:UserBargeInCallback>
+  return:
+    description: The callback, unchanged.
+    types:
+    - <xref:UserBargeInCallback>
 - uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.on_user_message
   name: on_user_message
   summary: Register the `user.message` callback.
@@ -404,6 +455,28 @@ methods:
     description: The callback, unchanged.
     types:
     - <xref:UserSpeechStartedCallback>
+- uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.readiness_handler
+  name: readiness_handler
+  summary: 'Register a function to handle readiness probe requests.
+
+
+    The registered function replaces the default healthy response for
+
+    `GET /readiness`.'
+  signature: 'readiness_handler(fn: Callable[[Request], Awaitable[Response]]) -> Callable[[Request],
+    Awaitable[Response]]'
+  parameters:
+  - name: fn
+    description: 'Async function accepting the incoming request and returning
+
+      the readiness response.'
+    isRequired: true
+    types:
+    - <xref:typing.Callable>[[<xref:Request>], <xref:typing.Awaitable>[<xref:Response>]]
+  return:
+    description: The original function (unmodified).
+    types:
+    - <xref:typing.Callable>[[<xref:Request>], <xref:typing.Awaitable>[<xref:Response>]]
 - uid: azure.ai.agentserver.invocations.voice.VoiceAgentServerHost.register_pre_shutdown_callback
   name: register_pre_shutdown_callback
   summary: "Register a synchronous callback to run on SIGTERM signal receipt.\n\n\
