@@ -1,7 +1,7 @@
 ---
 title: Azure Discovery SDK for Python
 description: Reference for Azure Discovery SDK for Python
-ms.date: 12/03/2026
+ms.date: 12/04/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: discovery
