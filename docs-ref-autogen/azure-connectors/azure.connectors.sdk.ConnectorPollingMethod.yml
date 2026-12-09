@@ -1,0 +1,101 @@
+### YamlMime:PythonClass
+uid: azure.connectors.sdk.ConnectorPollingMethod
+name: ConnectorPollingMethod
+fullName: azure.connectors.sdk.ConnectorPollingMethod
+module: azure.connectors.sdk
+summary: 'Poll a connector operation until it returns a terminal HTTP response.
+
+
+  Initialize polling with the initiating request URI as the relative base.'
+constructor:
+  syntax: 'ConnectorPollingMethod(http_client: Any, polling_header_name: str, *, request_url:
+    str | None = None, timeout: float | None = None, headers: Mapping[str, str] |
+    None = None, client_request_id: str | None = None, response_hook: Callable[[ConnectorResponseSnapshot,
+    Mapping[str, str]], None] | None = None)'
+  parameters:
+  - name: http_client
+    description: HTTP client used for polling requests.
+    isRequired: true
+  - name: polling_header_name
+    description: Supported Location response header name.
+    isRequired: true
+  - name: request_url
+    description: Initiating operation URI for the first relative Location.
+    isRequired: true
+  - name: timeout
+    description: Timeout for each polling request.
+    isRequired: true
+  - name: headers
+    description: Additional polling request headers.
+    isRequired: true
+  - name: client_request_id
+    description: Caller-provided request identifier.
+    isRequired: true
+  - name: response_hook
+    description: Callback invoked after a polling response.
+    isRequired: true
+  keywordOnlyParameters:
+  - name: request_url
+    defaultValue: None
+  - name: timeout
+    defaultValue: None
+  - name: headers
+    defaultValue: None
+  - name: client_request_id
+    defaultValue: None
+  - name: response_hook
+    defaultValue: None
+methods:
+- uid: azure.connectors.sdk.ConnectorPollingMethod.finished
+  name: finished
+  summary: Return whether the connector has produced a terminal response.
+  signature: finished() -> bool
+- uid: azure.connectors.sdk.ConnectorPollingMethod.from_continuation_token
+  name: from_continuation_token
+  summary: Create a poller from a continuation token.
+  signature: 'from_continuation_token(continuation_token: str, **kwargs: Any) -> Tuple[Any,
+    Any, Any]'
+  parameters:
+  - name: continuation_token
+    description: An opaque continuation token
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: A tuple containing the client, initial response, and deserialization
+      callback.
+    types:
+    - <xref:typing.Tuple>[<xref:typing.Any>, <xref:typing.Any>, <xref:DeserializationCallbackType>]
+- uid: azure.connectors.sdk.ConnectorPollingMethod.get_continuation_token
+  name: get_continuation_token
+  summary: Return a continuation token that allows to restart the poller later.
+  signature: get_continuation_token() -> str
+  return:
+    description: An opaque continuation token
+    types:
+    - <xref:str>
+- uid: azure.connectors.sdk.ConnectorPollingMethod.initialize
+  name: initialize
+  summary: Initialize polling from the operation's first response.
+  signature: 'initialize(client: Any, initial_response: ConnectorResponseSnapshot,
+    deserialization_callback: Callable[[ConnectorResponseSnapshot], PollingResultT])
+    -> None'
+  parameters:
+  - name: client
+    isRequired: true
+  - name: initial_response
+    isRequired: true
+  - name: deserialization_callback
+    isRequired: true
+- uid: azure.connectors.sdk.ConnectorPollingMethod.resource
+  name: resource
+  summary: Deserialize the terminal connector response.
+  signature: resource() -> PollingResultT
+- uid: azure.connectors.sdk.ConnectorPollingMethod.run
+  name: run
+  summary: Poll until the connector returns a terminal response.
+  signature: async run() -> None
+- uid: azure.connectors.sdk.ConnectorPollingMethod.status
+  name: status
+  summary: Return the current Azure Core polling status.
+  signature: status() -> str
