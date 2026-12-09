@@ -1,12 +1,12 @@
 ---
 title: Azure AI Agent Server Core client library for Python
 keywords: Azure, python, SDK, API, azure-ai-agentserver-core, agentserver
-ms.date: 12/02/2026
+ms.date: 12/09/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: agentserver
 ---
-# Azure AI Agent Server Core client library for Python - version 2.4.0b1 
+# Azure AI Agent Server Core client library for Python - version 2.4.0a20261209001 
 
 
 The `azure-ai-agentserver-core` package provides the foundation host framework for building Azure AI Hosted Agent containers. It handles the protocol-agnostic infrastructure — health probes, graceful shutdown, OpenTelemetry tracing, and ASGI serving — so that protocol packages can focus on their endpoint logic.
@@ -35,7 +35,7 @@ FHA admits new requests after successful restore.
 Submit startup tasks from the existing `after_restore_handler` after rebuilding
 dependencies. Capture-time submissions are not queued or replayed; no additional
 session-start callback or launch-intent registry is included. Local tests are
-not proof of hosted golden restoration. See the [design specification](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-agentserver-core_2.4.0b1/sdk/agentserver/azure-ai-agentserver-core/docs/memory-snapshot-task-integration.md)
+not proof of hosted golden restoration. See the [design specification](https://github.com/Azure/azure-sdk-for-python/blob/main/sdk/agentserver/azure-ai-agentserver-core/docs/memory-snapshot-task-integration.md)
 for lifecycle ordering, launcher compatibility requirements, validation, and
 the selected startup-submission flow.
 
@@ -371,9 +371,9 @@ async with store:
 Reads return typed `StateStoreItem` values; writes return typed item metadata and use
 single-item `If-Match` concurrency. Session/conversation scoping is expressed in
 the store name itself, and item expiry is controlled by the store's
-`item_ttl_seconds` setting. See the [Durable State Store Guide](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-agentserver-core_2.4.0b1/sdk/agentserver/azure-ai-agentserver-core/docs/state-store-guide.md)
+`item_ttl_seconds` setting. See the [Durable State Store Guide](https://github.com/Azure/azure-sdk-for-python/blob/main/sdk/agentserver/azure-ai-agentserver-core/docs/state-store-guide.md)
 for the full API, the store lifecycle, and common gotchas, and
-[state_store_sample.py](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-agentserver-core_2.4.0b1/sdk/agentserver/azure-ai-agentserver-core/samples/state_store_sample.py)
+[state_store_sample.py](https://github.com/Azure/azure-sdk-for-python/blob/main/sdk/agentserver/azure-ai-agentserver-core/samples/state_store_sample.py)
 for a runnable end-to-end example.
 
 
@@ -468,8 +468,8 @@ result = await process_document.run(
 )
 print(result)  # {"summary": "..."}
 ```
-See the [Developer Guide](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-agentserver-core_2.4.0b1/sdk/agentserver/azure-ai-agentserver-core/docs/tasks-guide.md) for streaming, multi-turn suspend/resume, retries, timeouts, steering, and the patterns reference.
-See the [Developer Guide](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-agentserver-core_2.4.0b1/sdk/agentserver/azure-ai-agentserver-core/docs/tasks-guide.md) for streaming, multi-turn suspend/resume, retries, timeouts, steering, and the patterns reference.
+See the [Developer Guide](https://github.com/Azure/azure-sdk-for-python/blob/main/sdk/agentserver/azure-ai-agentserver-core/docs/tasks-guide.md) for streaming, multi-turn suspend/resume, retries, timeouts, steering, and the patterns reference.
+See the [Developer Guide](https://github.com/Azure/azure-sdk-for-python/blob/main/sdk/agentserver/azure-ai-agentserver-core/docs/tasks-guide.md) for streaming, multi-turn suspend/resume, retries, timeouts, steering, and the patterns reference.
 
 ## Troubleshooting
 
@@ -488,8 +488,8 @@ To report an issue with the client library, or request additional features, plea
 ## Next steps
 
 - Install [`azure-ai-agentserver-invocations`](https://pypi.org/project/azure-ai-agentserver-invocations/) to add the invocation protocol endpoints.
-- Read the [Resilient Task Developer Guide](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-agentserver-core_2.4.0b1/sdk/agentserver/azure-ai-agentserver-core/docs/tasks-guide.md) for crash-resilient long-running agents.
-- See the [container image spec](https://github.com/Azure/azure-sdk-for-python/tree/azure-ai-agentserver-core_2.4.0b1/sdk/agentserver) for the full hosted agent contract.
+- Read the [Resilient Task Developer Guide](https://github.com/Azure/azure-sdk-for-python/blob/main/sdk/agentserver/azure-ai-agentserver-core/docs/tasks-guide.md) for crash-resilient long-running agents.
+- See the [container image spec](https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/agentserver) for the full hosted agent contract.
 
 ## Contributing
 
