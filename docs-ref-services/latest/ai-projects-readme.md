@@ -1,12 +1,12 @@
 ---
 title: Azure AI Projects client library for Python
 keywords: Azure, python, SDK, API, azure-ai-projects, ai
-ms.date: 11/13/2026
+ms.date: 12/10/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: ai
 ---
-# Azure AI Projects client library for Python - version 2.11.0 
+# Azure AI Projects client library for Python - version 2.12.0 
 
 
 The AI Projects client library is part of the Microsoft Foundry SDK, and provides easy access to
@@ -45,12 +45,12 @@ resources in your [Microsoft Foundry](https://ai.azure.com/) Project. Use it to:
 * **Upload documents and create Datasets** to reference them using `.datasets` operations.
 * **Create and enumerate Search Indexes** using `.indexes` operations.
 * **Explore additional evaluation tools (some in preview)** to assess the performance of your generative AI application, using `.evaluation_rules`,
-`.beta.evaluation_taxonomies`, `.beta.evaluators`, `.beta.insights`, and `.beta.schedules` operations.
+`.beta.evaluation_taxonomies`, `.beta.evaluators`, `.beta.insights`, and `.beta.schedules` operations. Creating custom code-based, prompt-based, or endpoint-based evaluators with `.evaluators.create_version` is in preview and needs the `headers={"Foundry-Features": "Evaluations=V1Preview"}` argument. See [Custom evaluators](https://learn.microsoft.com/azure/foundry/concepts/evaluation-evaluators/custom-evaluators) for service requirements and setup.
 * **Manage memory stores (preview)** for Agent conversations, using `.beta.memory_stores` operations.
 * **Register and manage local AI model weights (preview)** using `.beta.models` operations.
 * **Run Red Team scans (preview)** to identify risks associated with your generative AI application, using `.beta.red_teams` operations.
 * **Create and manage routines (preview)** that execute triggered actions based on configured conditions, using `.beta.routines` operations.
-* **Manage skills (preview)** as reusable capabilities that can be included in toolboxes and agents, using `.beta.skills` operations.
+* **Manage skills** as reusable capabilities that can be included in toolboxes and agents, using `.skills` operations.
 * **Analyze agent traces** using `.agent_insight_monitors` operations to create monitors, run analyses, and manage insights.
 
 **Important:** This stable package includes Preview features. Preview features available through stable methods require setting `allow_preview=True` when constructing the client, while Preview features exposed via the .beta sub-clients do not. Preview features may change or be removed in future versions and are not recommended for production use.
@@ -205,7 +205,7 @@ The table below lists the operation groups supported by the client library, with
 | Topic | Foundry documentation | Samples folder |
 |---|---|---|
 | Agents (create, run, stream) | [Agents overview](https://learn.microsoft.com/azure/foundry/agents/overview) | `samples/agents/` |
-| Agent Insights | | [On-demand analysis and scheduled monitors](https://github.com/Azure/azure-sdk-for-python/tree/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agent_insights) |
+| Agent Insights | | [On-demand analysis and scheduled monitors](https://github.com/Azure/azure-sdk-for-python/tree/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agent_insights) |
 | Hosted agents | [Hosted agents concepts](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents), [Deploy your first hosted agent](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent) | `samples/hosted_agents/` |
 | Agents tools | [Tool catalog](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog) | `samples/agents/tools/` |
 | Agents optimization | [Prompt optimizer](https://learn.microsoft.com/azure/foundry/observability/how-to/prompt-optimizer), [Agent optimizer overview](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview) | `samples/agents/optimization/` |
@@ -223,9 +223,9 @@ The table below lists the operation groups supported by the client library, with
 | Responses | [Responses API](https://platform.openai.com/docs/api-reference/responses) | `samples/responses/` |
 | Routines (preview) | [Routines overview](https://learn.microsoft.com/azure/foundry/agents/concepts/routines) | `samples/hosted_agents/` |
 | Sessions | [Manage hosted sessions](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-sessions?pivots=python) | `samples/hosted_agents/` |
-| Skills (preview) | | `samples/skills/` |
+| Skills | | `samples/skills/` |
 | Toolboxes | [Curate intent-based toolbox in Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox?pivots=python) | `samples/hosted_agents/`, `samples/toolboxes/` |
-| Voice agents | | [Voice Agents samples](https://github.com/Azure/azure-sdk-for-python/tree/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice) |
+| Voice agents | | [Voice Agents samples](https://github.com/Azure/azure-sdk-for-python/tree/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice) |
 
 ### Voice Agent realtime transport
 
@@ -256,19 +256,19 @@ Use `transport`, not `extra_query`, to select a transport. `VoiceAgentTransport.
 WebRTC signaling over the WebSocket, but your app must handle the peer connection, audio/video,
 and SDP offer/answer exchange (`rtc.call.sdp.create` and `rtc.call.sdp.created`).
 
-Start with the [text conversation sample](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_realtime_text_conversation_async.py)
-or [microphone sample](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_realtime_audio_conversation_async.py).
-The [async interruption sample](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_realtime_interruption_async.py)
+Start with the [text conversation sample](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_realtime_text_conversation_async.py)
+or [microphone sample](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_realtime_audio_conversation_async.py).
+The [async interruption sample](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_realtime_interruption_async.py)
 cancels a spoken response and confirms truncation over the WebSocket.
 It requires no audio devices: because it plays no audio, it reports zero heard milliseconds.
 A real player must report its actual playback position.
-The separate [sync REST example](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_read_generated_audio.py)
+The separate [sync REST example](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_read_generated_audio.py)
 reads an existing generated-audio artifact and optionally saves it to a new output file.
 It requires the stored item ID from REST and a deployment that persists unheard audio.
 
 ### Voice Agent campaigns (preview)
 
-The [campaign sample](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_campaign.py)
+The [campaign sample](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_campaign.py)
 create an outbound campaign scheduled for the next day, wait for preparation, then cancel
 and delete the sample campaign. They use `.beta.voice_agents.telephony` and the SDK's
 automatic long-running-operation polling, including operation-guarded final reads and
@@ -301,12 +301,12 @@ pip install "azure-ai-projects[voice]" azure-identity python-dotenv
 
 | Task | Example | Additional settings |
 |---|---|---|
-| Open, update, and close a session | [Async connection](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_connection_async.py) | None |
-| Send text messages | [Async text](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_text_conversation_async.py) | `FOUNDRY_MODEL_NAME` for the Responses backend |
-| Run a local function tool | [Async function tool](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_function_tool_async.py) | `FOUNDRY_MODEL_NAME` for the Responses backend |
-| Ask a same-project prompt agent a spoken question | [Async managed agent](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_managed_agent_async.py) | `FOUNDRY_MODEL_NAME` for the prompt agent |
-| Send a WAV file or use a microphone | [Async audio](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_audio_conversation_async.py) | None; a spoken question is included |
-| Read a stored conversation and download audio | [Sync REST readback](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.11.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_read_conversation.py) | Optional existing conversation and agent IDs |
+| Open, update, and close a session | [Async connection](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_connection_async.py) | None |
+| Send text messages | [Async text](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_text_conversation_async.py) | `FOUNDRY_MODEL_NAME` for the Responses backend |
+| Run a local function tool | [Async function tool](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_function_tool_async.py) | `FOUNDRY_MODEL_NAME` for the Responses backend |
+| Ask a same-project prompt agent a spoken question | [Async managed agent](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_managed_agent_async.py) | `FOUNDRY_MODEL_NAME` for the prompt agent |
+| Send a WAV file or use a microphone | [Async audio](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_audio_conversation_async.py) | None; a spoken question is included |
+| Read a stored conversation and download audio | [Sync REST readback](https://github.com/Azure/azure-sdk-for-python/blob/azure-ai-projects_2.12.0/sdk/ai/azure-ai-projects/samples/agents/voice/sample_voice_agent_live_read_conversation.py) | Optional existing conversation and agent IDs |
 
 **Inputs and cleanup**
 
