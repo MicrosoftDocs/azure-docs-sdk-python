@@ -1,7 +1,7 @@
 ---
 title: Azure Compute Workload Manager SDK for Python
 description: Reference for Azure Compute Workload Manager SDK for Python
-ms.date: 12/09/2026
+ms.date: 12/10/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: computeworkloadmanager

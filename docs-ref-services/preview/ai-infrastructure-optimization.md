@@ -1,7 +1,7 @@
 ---
 title: Azure AI Infrastructure Optimization SDK for Python
 description: Reference for Azure AI Infrastructure Optimization SDK for Python
-ms.date: 12/09/2026
+ms.date: 12/10/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: aiinfrastructureoptimization
