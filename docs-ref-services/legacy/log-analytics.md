@@ -1,7 +1,7 @@
 ---
 title: Azure Log Analytics SDK for Python
 description: Reference for Azure Log Analytics SDK for Python
-ms.date: 12/11/2026
+ms.date: 12/14/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: azure-monitor
