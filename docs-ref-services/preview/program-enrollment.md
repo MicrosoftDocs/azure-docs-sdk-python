@@ -1,7 +1,7 @@
 ---
 title: Azure Program Enrollment SDK for Python
 description: Reference for Azure Program Enrollment SDK for Python
-ms.date: 12/14/2026
+ms.date: 12/15/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: programenrollment
