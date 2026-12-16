@@ -1,10 +1,10 @@
 ---
 title: Azure Functions SDK for Python
 description: Reference for Azure Functions SDK for Python
-ms.date: 12/15/2026
+ms.date: 12/16/2026
 ms.topic: reference
 ms.devlang: python
-ms.service: azure-functions
+ms.service: functions
 ---
 # Azure Functions SDK for Python - latest
 ## Packages - latest
