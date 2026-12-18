@@ -1,12 +1,12 @@
 ---
 title: Azure Planetary Computer client library for Python
 keywords: Azure, python, SDK, API, azure-planetarycomputer, planetarycomputer
-ms.date: 12/17/2026
+ms.date: 12/18/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: planetarycomputer
 ---
-# Azure Planetary Computer client library for Python - version 1.0.0a20261216001 
+# Azure Planetary Computer client library for Python - version 1.0.0a20261217001 
 
 
 The Azure Planetary Computer client library provides programmatic access to Microsoft Planetary Computer Pro, a geospatial data management service built on Azure's hyperscale infrastructure. Microsoft Planetary Computer Pro empowers organizations to unlock the full potential of geospatial data by providing foundational capabilities to ingest, manage, search, and distribute geospatial datasets using the SpatioTemporal Asset Catalog (STAC) open specification.
