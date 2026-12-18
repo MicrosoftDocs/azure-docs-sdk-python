@@ -30,10 +30,15 @@ constructor:
     types:
     - <xref:str>
   - name: audience
-    description: 'The audience to use for authentication with Microsoft Entra. Defaults
-      to the public Azure App
+    description: 'The audience to use for authentication with Microsoft Entra ID.
+      By default, the audience is
 
-      Configuration audience. See the supported audience list at [https://aka.ms/appconfig/client-token-audience](https://aka.ms/appconfig/client-token-audience)'
+      inferred from the Azure App Configuration store endpoint. If an audience can''t
+      be inferred from the store
+
+      endpoint, the public Azure App Configuration audience is used.
+
+      See the supported audience list at [https://aka.ms/appconfig/client-token-audience](https://aka.ms/appconfig/client-token-audience)'
     types:
     - <xref:str>
 methods:
@@ -67,11 +72,14 @@ methods:
   - type: azure.core.exceptions.ResourceExistsError
 - uid: azure.appconfiguration.aio.AzureAppConfigurationClient.archive_snapshot
   name: archive_snapshot
-  summary: 'Archive a configuration setting snapshot. It will update the status of
-    a snapshot from "ready" to "archived".
-
-    The retention period will start to count, the snapshot will expire when the entire
-    retention period elapses.'
+  summary: "Archive a configuration setting snapshot. It will update the status of\
+    \ a snapshot from \"ready\" to \"archived\".\nThe retention period will start\
+    \ to count, the snapshot will expire when the entire retention period elapses.\n\
+    \nExample\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"names\": [],\
+    \ \"dupnames\": [], \"backrefs\": [], \"xml:space\": \"preserve\", \"force\":\
+    \ false, \"language\": \"python\", \"highlight_args\": {}, \"linenos\": false}\
+    \ -->\n\n````python\n\n   archived_snapshot = await client.archive_snapshot(name=\"\
+    my_snapshot\")\n   print(archived_snapshot.status)\n   ````"
   signature: 'async archive_snapshot(name: str, *, match_condition: MatchConditions
     = MatchConditions.Unconditionally, etag: str | None = None, **kwargs: Any) ->
     ConfigurationSnapshot'
@@ -102,7 +110,14 @@ methods:
   - type: azure.core.exceptions.HttpResponseError
 - uid: azure.appconfiguration.aio.AzureAppConfigurationClient.begin_create_snapshot
   name: begin_create_snapshot
-  summary: Create a snapshot of the configuration settings.
+  summary: "Create a snapshot of the configuration settings.\n\nExample\n\n<!-- literal_block\
+    \ {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\"\
+    : [], \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\"\
+    , \"highlight_args\": {}, \"linenos\": false} -->\n\n````python\n\n   from azure.appconfiguration\
+    \ import ConfigurationSettingsFilter\n\n   filters = [ConfigurationSettingsFilter(key=\"\
+    my_key\", label=\"my_label\")]\n   response = await client.begin_create_snapshot(name=\"\
+    my_snapshot\", filters=filters)\n   created_snapshot = await response.result()\n\
+    \   print(created_snapshot)\n   ````"
   signature: 'async begin_create_snapshot(name: str, filters: List[ConfigurationSettingsFilter],
     *, composition_type: str | SnapshotComposition | None = None, retention_period:
     int | None = None, tags: Dict[str, str] | None = None, description: str | None
@@ -368,7 +383,12 @@ methods:
   - type: azure.core.exceptions.ResourceExistsError
 - uid: azure.appconfiguration.aio.AzureAppConfigurationClient.get_snapshot
   name: get_snapshot
-  summary: Get a configuration setting snapshot.
+  summary: "Get a configuration setting snapshot.\n\nExample\n\n<!-- literal_block\
+    \ {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\"\
+    : [], \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\"\
+    , \"highlight_args\": {}, \"linenos\": false} -->\n\n````python\n\n   received_snapshot\
+    \ = await client.get_snapshot(name=\"my_snapshot\")\n   print(received_snapshot)\n\
+    \   ````"
   signature: 'async get_snapshot(name: str, *, fields: List[str | SnapshotFields]
     | None = None, **kwargs: Any) -> ConfigurationSnapshot'
   parameters:
@@ -402,7 +422,11 @@ methods:
     **kwargs: Any) -> AsyncConfigurationSettingPaged'
 - uid: azure.appconfiguration.aio.AzureAppConfigurationClient.list_labels
   name: list_labels
-  summary: Gets a list of labels.
+  summary: "Gets a list of labels.\n\nExample\n\n<!-- literal_block {\"ids\": [],\
+    \ \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\": [], \"xml:space\"\
+    : \"preserve\", \"force\": false, \"language\": \"python\", \"highlight_args\"\
+    : {}, \"linenos\": false} -->\n\n````python\n\n   async for label in client.list_labels():\n\
+    \       print(label)\n   ````"
   signature: 'list_labels(*, name: str | None = None, after: str | None = None, accept_datetime:
     datetime | str | None = None, fields: List[str | LabelFields] | None = None, **kwargs:
     Any) -> AsyncItemPaged[ConfigurationSettingLabel]'
@@ -525,10 +549,13 @@ methods:
   - type: azure.core.exceptions.ClientAuthenticationError
 - uid: azure.appconfiguration.aio.AzureAppConfigurationClient.list_snapshots
   name: list_snapshots
-  summary: 'List the configuration setting snapshots stored in the configuration service,
-    optionally filtered by
-
-    snapshot name, snapshot status and fields to present in return.'
+  summary: "List the configuration setting snapshots stored in the configuration service,\
+    \ optionally filtered by\nsnapshot name, snapshot status and fields to present\
+    \ in return.\n\nExample\n\n<!-- literal_block {\"ids\": [], \"classes\": [], \"\
+    names\": [], \"dupnames\": [], \"backrefs\": [], \"xml:space\": \"preserve\",\
+    \ \"force\": false, \"language\": \"python\", \"highlight_args\": {}, \"linenos\"\
+    : false} -->\n\n````python\n\n   async for snapshot in client.list_snapshots():\n\
+    \       print(snapshot)\n   ````"
   signature: 'list_snapshots(*, name: str | None = None, fields: List[str | SnapshotFields]
     | None = None, status: List[str | SnapshotStatus] | None = None, **kwargs: Any)
     -> AsyncItemPaged[ConfigurationSnapshot]'
@@ -566,8 +593,13 @@ methods:
   - type: azure.core.exceptions.HttpResponseError
 - uid: azure.appconfiguration.aio.AzureAppConfigurationClient.recover_snapshot
   name: recover_snapshot
-  summary: Recover a configuration setting snapshot. It will update the status of
-    a snapshot from "archived" to "ready".
+  summary: "Recover a configuration setting snapshot. It will update the status of\
+    \ a snapshot from \"archived\" to \"ready\".\n\nExample\n\n<!-- literal_block\
+    \ {\"ids\": [], \"classes\": [], \"names\": [], \"dupnames\": [], \"backrefs\"\
+    : [], \"xml:space\": \"preserve\", \"force\": false, \"language\": \"python\"\
+    , \"highlight_args\": {}, \"linenos\": false} -->\n\n````python\n\n   recovered_snapshot\
+    \ = await client.recover_snapshot(name=\"my_snapshot\")\n   print(recovered_snapshot.status)\n\
+    \   ````"
   signature: 'async recover_snapshot(name: str, *, match_condition: MatchConditions
     = MatchConditions.Unconditionally, etag: str | None = None, **kwargs: Any) ->
     ConfigurationSnapshot'

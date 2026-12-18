@@ -60,6 +60,31 @@ methods:
     - <xref:azure.mgmt.advisor.models.ResourceRecommendationBase>
   exceptions:
   - type: azure.core.exceptions.HttpResponseError
+- uid: azure.mgmt.advisor.operations.RecommendationsOperations.get_by_service_group
+  name: get_by_service_group
+  summary: Obtains details of a recommendation for a service group.
+  signature: 'get_by_service_group(service_group_name: str, recommendation_id: str,
+    **kwargs: Any) -> ResourceRecommendationBase'
+  parameters:
+  - name: service_group_name
+    description: The name of the service group. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: recommendation_id
+    description: The recommendation ID. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: 'ResourceRecommendationBase. The ResourceRecommendationBase is compatible
+      with
+
+      MutableMapping'
+    types:
+    - <xref:azure.mgmt.advisor.models.ResourceRecommendationBase>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
 - uid: azure.mgmt.advisor.operations.RecommendationsOperations.get_generate_status
   name: get_generate_status
   summary: 'Retrieves the status of the recommendation computation or generation process.
@@ -96,12 +121,10 @@ methods:
   - type: azure.core.exceptions.HttpResponseError
 - uid: azure.mgmt.advisor.operations.RecommendationsOperations.list
   name: list
-  summary: 'Obtains cached recommendations for a subscription. The recommendations
-    are generated or
-
-    computed by invoking generateRecommendations.'
-  signature: 'list(*, filter: str | None = None, top: int | None = None, skip_token:
-    str | None = None, **kwargs: Any) -> ItemPaged[ResourceRecommendationBase]'
+  summary: Obtains recommendations for a subscription.
+  signature: 'list(*, filter: str | None = None, mode: str | RecommendationListMode
+    | None = None, top: int | None = None, skip_token: str | None = None, **kwargs:
+    Any) -> ItemPaged[ResourceRecommendationBase]'
   keywordOnlyParameters:
   - name: filter
     description: 'The filter to apply to the recommendations.<br>Filter can be applied
@@ -109,9 +132,10 @@ methods:
 
       properties [''ResourceId'', ''ResourceGroup'', ''RecommendationTypeGuid'', ''<xref:category>'',
 
-      ''SubCategory'', ''RetirementDate'', ''<xref:recommendationStatus>''] with
+      ''SubCategory'', ''RetirementDate'', ''<xref:recommendationStatus>'',
 
-      operators [''eq'', ''and'', ''or'', ''lt'', ''gt'', ''le'', ''ge'']<br>.
+      ''Criticality''] with operators [''eq'', ''and'', ''or'', ''lt'', ''gt'', ''le'',
+      ''ge'']<br>.
 
       <br>**Note:** `Control` is a legacy filter property and will be deprecated in
       the future.
@@ -121,6 +145,11 @@ methods:
       <br>**Note:** `RecommendationStatus` filter is available from API Version 2026-02-01-preview
 
       and onwards.<br>
+
+      <br>**Note:** `Criticality` filter is available from API Version 2026-08-01-preview
+      and
+
+      onwards.<br>
 
       <br>Valid options for SubCategory:<br>[''BusinessContinuity'', ''DisasterRecovery'',
 
@@ -134,10 +163,21 @@ methods:
       ''MyResourceGroup''<br>-$filter=SubCategory eq ''ServiceUpgradeAndRetirement''
       and RetirementDate
 
-      le ''2024-01-01'' and RetirementDate ge ''2028-01-01''. Default value is None.'
+      le ''2028-01-01'' and RetirementDate ge ''2024-01-01''<br>-$filter=Criticality
+      eq ''Critical''.
+
+      Default value is None.'
     defaultValue: None
     types:
     - <xref:str>
+  - name: mode
+    description: 'The recommendation retrieval mode. Known values are: "all" and "contextual".
+
+      Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:azure.mgmt.advisor.models.RecommendationListMode>
   - name: top
     description: 'The number of recommendations per page if a paged version of this
       API is being
@@ -151,6 +191,87 @@ methods:
       API.
 
       Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+  return:
+    description: An iterator like instance of ResourceRecommendationBase
+    types:
+    - <xref:azure.core.paging.ItemPaged>[<xref:azure.mgmt.advisor.models.ResourceRecommendationBase>]
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.mgmt.advisor.operations.RecommendationsOperations.list_by_service_group
+  name: list_by_service_group
+  summary: Obtains recommendations for a service group.
+  signature: 'list_by_service_group(service_group_name: str, *, filter: str | None
+    = None, mode: str | RecommendationListMode | None = None, top: int | None = None,
+    skip_token: str | None = None, **kwargs: Any) -> ItemPaged[ResourceRecommendationBase]'
+  parameters:
+  - name: service_group_name
+    description: The name of the service group. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  keywordOnlyParameters:
+  - name: filter
+    description: 'The filter to apply to the recommendations.<br>Filter can be applied
+      to
+
+      properties [''ResourceId'', ''ResourceGroup'', ''RecommendationTypeGuid'', ''<xref:category>'',
+
+      ''SubCategory'', ''RetirementDate'', ''<xref:recommendationStatus>'',
+
+      ''Criticality''] with operators [''eq'', ''and'', ''or'', ''lt'', ''gt'', ''le'',
+      ''ge'']<br>.
+
+      <br>**Note:** `Control` is a legacy filter property and will be deprecated in
+      the future.
+
+      Please use `SubCategory` for filtering recommendation subcategory.<br>
+
+      <br>**Note:** `RecommendationStatus` filter is available from API Version 2026-02-01-preview
+
+      and onwards.<br>
+
+      <br>**Note:** `Criticality` filter is available from API Version 2026-08-01-preview
+      and
+
+      onwards.<br>
+
+      <br>Valid options for SubCategory:<br>[''BusinessContinuity'', ''DisasterRecovery'',
+
+      ''HighAvailability'', ''MonitoringAndAlerting'', ''Other'', ''Personalized'',
+
+      ''PrioritizedRecommendations'', ''Scalability'', ''ServiceUpgradeAndRetirement'',
+      ''Validation'']<br>
+
+      <br>Example:<br>- $filter=Category eq ''Cost'' and ResourceGroup eq
+
+      ''MyResourceGroup''<br>-$filter=SubCategory eq ''ServiceUpgradeAndRetirement''
+      and RetirementDate
+
+      le ''2028-01-01'' and RetirementDate ge ''2024-01-01''<br>-$filter=Criticality
+      eq ''High''. Default
+
+      value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+  - name: mode
+    description: 'The recommendation retrieval mode. Known values are: "all" and "contextual".
+
+      Default value is None.'
+    defaultValue: None
+    types:
+    - <xref:str>
+    - <xref:azure.mgmt.advisor.models.RecommendationListMode>
+  - name: top
+    description: The number of recommendations per page. Default value is None.
+    defaultValue: None
+    types:
+    - <xref:int>
+  - name: skip_token
+    description: The page-continuation token for the next page. Default value is None.
     defaultValue: None
     types:
     - <xref:str>
@@ -218,6 +339,41 @@ methods:
   signature: 'update(recommendation_id: str, properties: _models.RecommendationPatchPayload,
     *, content_type: str = ''application/json'', **kwargs: Any) -> _models.ResourceRecommendationBase'
   parameters:
+  - name: recommendation_id
+    description: The recommendation ID. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: properties
+    description: 'The resource properties to be updated. Is either a
+
+      RecommendationPatchPayload type or a IO[bytes] type. Required.'
+    isRequired: true
+    types:
+    - <xref:azure.mgmt.advisor.models.RecommendationPatchPayload>
+    - <xref:azure.mgmt.advisor.types.RecommendationPatchPayload>
+    - <xref:typing.IO>[<xref:bytes>]
+  return:
+    description: 'ResourceRecommendationBase. The ResourceRecommendationBase is compatible
+      with
+
+      MutableMapping'
+    types:
+    - <xref:azure.mgmt.advisor.models.ResourceRecommendationBase>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.mgmt.advisor.operations.RecommendationsOperations.update_by_service_group
+  name: update_by_service_group
+  summary: Updates the state of a recommendation for a service group.
+  signature: 'update_by_service_group(service_group_name: str, recommendation_id:
+    str, properties: _models.RecommendationPatchPayload, *, content_type: str = ''application/json'',
+    **kwargs: Any) -> _models.ResourceRecommendationBase'
+  parameters:
+  - name: service_group_name
+    description: The name of the service group. Required.
+    isRequired: true
+    types:
+    - <xref:str>
   - name: recommendation_id
     description: The recommendation ID. Required.
     isRequired: true

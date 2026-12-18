@@ -118,7 +118,7 @@ methods:
   keywordOnlyParameters:
   - name: version_indicator
     description: Determines which agent version backs the session. Required.
-    defaultValue: <object object at 0x00000158538AC430>
+    defaultValue: <object object at 0x0000022817AC0580>
     types:
     - <xref:azure.ai.projects.models.VersionIndicator>
   - name: agent_session_id
@@ -166,7 +166,7 @@ methods:
       simple
 
       agent definition. Required.'
-    defaultValue: <object object at 0x00000158538AC430>
+    defaultValue: <object object at 0x0000022817AC0580>
     types:
     - <xref:azure.ai.projects.models.AgentDefinition>
   - name: metadata
@@ -319,14 +319,14 @@ methods:
   keywordOnlyParameters:
   - name: manifest_id
     description: The manifest ID to import the agent version from. Required.
-    defaultValue: <object object at 0x00000158538AC430>
+    defaultValue: <object object at 0x0000022817AC0580>
     types:
     - <xref:str>
   - name: parameter_values
     description: 'The inputs to the manifest that will result in a fully materialized
 
       Agent. Required.'
-    defaultValue: <object object at 0x00000158538AC430>
+    defaultValue: <object object at 0x0000022817AC0580>
     types:
     - <xref:dict>[<xref:str>, <xref:any>]
   - name: metadata
@@ -733,6 +733,52 @@ methods:
     - <xref:azure.ai.projects.models.AgentDetails>
   exceptions:
   - type: azure.core.exceptions.HttpResponseError
+- uid: azure.ai.projects.operations.AgentsOperations.get_authorization
+  name: get_authorization
+  summary: 'Get a connection authorization.
+
+
+    Returns the calling user''s authorization of a connection for the agent. Read-only;
+    never
+
+    creates a link or a grant. While `status` is `authorization_required`, the response
+    carries
+
+    `Retry-After`; poll no faster than that. Returns `400` (`connection_not_oauth2`)
+    when the
+
+    connection''s auth type isn''t OAuth2, and `404` (`connection_not_found`) when
+    the connection
+
+    doesn''t exist or no version the agent endpoint routes to uses it.
+
+
+    This preview method sends the required `Foundry-Features: ConnectionAuthorizations=V1Preview`
+
+    header, merged with any caller-supplied value. The service accepts only a user
+    token issued for
+
+    the agent''s Blueprint, whose client ID is `AgentDetails.blueprint.client_id`.'
+  signature: 'get_authorization(agent_name: str, connection: str, **kwargs: Any) ->
+    ConnectionAuthorization'
+  parameters:
+  - name: agent_name
+    description: The name of the agent. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: connection
+    description: The name of a project connection the agent uses. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: ConnectionAuthorization. The ConnectionAuthorization is compatible
+      with MutableMapping
+    types:
+    - <xref:azure.ai.projects.models.ConnectionAuthorization>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
 - uid: azure.ai.projects.operations.AgentsOperations.get_microsoft365_package
   name: get_microsoft365_package
   summary: 'Generate a Microsoft 365 app package.
@@ -770,7 +816,7 @@ methods:
     description: 'Publish scope for the Teams app. Known values are: "Personal",
 
       "Shared", and "Tenant". Required.'
-    defaultValue: <object object at 0x00000158538AC430>
+    defaultValue: <object object at 0x0000022817AC0580>
     types:
     - <xref:str>
     - <xref:azure.ai.projects.models.Microsoft365PublishScope>
@@ -1125,6 +1171,48 @@ methods:
     description: AgentVersionDetails. The AgentVersionDetails is compatible with MutableMapping
     types:
     - <xref:azure.ai.projects.models.AgentVersionDetails>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.ai.projects.operations.AgentsOperations.grant_authorization
+  name: grant_authorization
+  summary: 'Grant a connection authorization.
+
+
+    Starts authorization of a connection for the agent. Returns a sign-in `url` when
+    the user
+
+    must authorize. Each call can return a new link; use the latest. Returns `400`
+
+    (`connection_not_oauth2`) and `404` (`connection_not_found`) under the same conditions
+    as
+
+    get.
+
+
+    This preview method sends the required `Foundry-Features: ConnectionAuthorizations=V1Preview`
+
+    header, merged with any caller-supplied value. The service accepts only a user
+    token issued for
+
+    the agent''s Blueprint, whose client ID is `AgentDetails.blueprint.client_id`.'
+  signature: 'grant_authorization(agent_name: str, connection: str, **kwargs: Any)
+    -> ConnectionAuthorization'
+  parameters:
+  - name: agent_name
+    description: The name of the agent. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: connection
+    description: The name of a project connection the agent uses. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: ConnectionAuthorization. The ConnectionAuthorization is compatible
+      with MutableMapping
+    types:
+    - <xref:azure.ai.projects.models.ConnectionAuthorization>
   exceptions:
   - type: azure.core.exceptions.HttpResponseError
 - uid: azure.ai.projects.operations.AgentsOperations.list
@@ -1620,7 +1708,7 @@ methods:
     description: 'Publish scope for the Teams app. Known values are: "Personal",
 
       "Shared", and "Tenant". Required.'
-    defaultValue: <object object at 0x00000158538AC430>
+    defaultValue: <object object at 0x0000022817AC0580>
     types:
     - <xref:str>
     - <xref:azure.ai.projects.models.Microsoft365PublishScope>
@@ -1798,6 +1886,43 @@ methods:
     - <xref:azure.ai.projects.models.Microsoft365PublishResult>
   exceptions:
   - type: azure.core.exceptions.HttpResponseError
+- uid: azure.ai.projects.operations.AgentsOperations.revoke_authorization
+  name: revoke_authorization
+  summary: 'Revoke a connection authorization.
+
+
+    Revokes the calling user''s authorization of a connection for the agent, so Foundry
+    stops using
+
+    the credential. Succeeds when no authorization exists. The connection and the
+    agent remain.
+
+
+    This preview method sends the required `Foundry-Features: ConnectionAuthorizations=V1Preview`
+
+    header, merged with any caller-supplied value. The service accepts only a user
+    token issued for
+
+    the agent''s Blueprint, whose client ID is `AgentDetails.blueprint.client_id`.'
+  signature: 'revoke_authorization(agent_name: str, connection: str, **kwargs: Any)
+    -> None'
+  parameters:
+  - name: agent_name
+    description: The name of the agent. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  - name: connection
+    description: The name of a project connection the agent uses. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: None
+    types:
+    - <xref:None>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
 - uid: azure.ai.projects.operations.AgentsOperations.stop_session
   name: stop_session
   summary: 'Stop a session.
@@ -1816,6 +1941,51 @@ methods:
     - <xref:str>
   - name: session_id
     description: The session identifier. Required.
+    isRequired: true
+    types:
+    - <xref:str>
+  return:
+    description: None
+    types:
+    - <xref:None>
+  exceptions:
+  - type: azure.core.exceptions.HttpResponseError
+- uid: azure.ai.projects.operations.AgentsOperations.unpublish_from_microsoft365
+  name: unpublish_from_microsoft365
+  summary: 'Unpublish an agent from Microsoft 365.
+
+
+    Unpublishes a Foundry agent from Microsoft 365 / Microsoft Teams.
+
+
+    Tenant-scoped agent unpublishing is not supported. Requests to unpublish a Tenant
+    publication
+
+    fail with
+
+    `400 Bad Request` and root error code `TenantScopedAgentUnpublishingNotSupported`.
+
+    The caller must be authorized to unpublish the agent in its Foundry project.
+
+    Authorization to the Foundry agent and authorization to remove the Microsoft 365
+    title are
+
+    separate checks.
+
+    In legacy delegated-user cleanup flows, if the published title is owned by a delegated
+
+    publisher, the caller must
+
+    also be authorized to remove that title. This is a conditional legacy ownership
+    requirement,
+
+    not a universal
+
+    requirement for all unpublish operations.'
+  signature: 'unpublish_from_microsoft365(agent_name: str, **kwargs: Any) -> None'
+  parameters:
+  - name: agent_name
+    description: The name of the agent to unpublish. Required.
     isRequired: true
     types:
     - <xref:str>

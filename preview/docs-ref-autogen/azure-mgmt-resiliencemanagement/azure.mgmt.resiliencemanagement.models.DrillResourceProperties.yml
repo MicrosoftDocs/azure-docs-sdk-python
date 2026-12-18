@@ -3,7 +3,13 @@ uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties
 name: DrillResourceProperties
 fullName: azure.mgmt.resiliencemanagement.models.DrillResourceProperties
 module: azure.mgmt.resiliencemanagement.models
-summary: Properties of the Resiliency Drill Resource.
+summary: 'Properties of the Resiliency Drill Resource.
+
+
+  You probably want to use the sub-classes and not this class directly. Known sub-classes
+  are:
+
+  RegionalDrillResourceProperties, ZonalDrillResourceProperties'
 constructor:
   syntax: 'DrillResourceProperties(*args: Any, **kwargs: Any)'
 variables:
@@ -21,16 +27,6 @@ variables:
   - <xref:list>[<xref:str>]
 - description: List of recovery locations and zones of the Azure resource.
   name: recovery_locations
-  types:
-  - <xref:list>[<xref:str>]
-- description: Active Resource location and physical zones of Azure Resource.
-  name: active_physical_zones
-  types:
-  - <xref:list>[<xref:str>]
-- description: 'Recovery Resource location and physical zones of HA Azure
-
-    Resource.'
-  name: recovery_physical_zones
   types:
   - <xref:list>[<xref:str>]
 - description: 'Inclusion State of the Drill resource in Drill. Known values are:
@@ -57,9 +53,12 @@ variables:
 - description: 'Protection Solution Type of the Drill resource. Known
 
     values are: "None", "AzureNative", "AzureSiteRecovery", "CrossZoneVMRecovery",
+    "CustomRunbook",
+
+    "AzureTemplate", "AzureStorageAccount", "AzureServiceBus", "AzureNetAppFiles",
     and
 
-    "CustomRunbook".'
+    "AzureCosmosDB".'
   name: resource_protection_solution_type
   types:
   - <xref:str>
@@ -89,23 +88,12 @@ variables:
   types:
   - <xref:str>
   - <xref:azure.mgmt.resiliencemanagement.models.ForceInclusionAndUpdate>
-- description: 'HA status of the Drill resource. Known values are: "Enabled" and "NotEnabled".'
-  name: ha_status
-  types:
-  - <xref:str>
-  - <xref:azure.mgmt.resiliencemanagement.models.HAStatus>
 - description: Attention reason if the Status is 'NeedsAttention'.
   name: attention_reason
   types:
   - <xref:azure.mgmt.resiliencemanagement.models.DrillResourceAttentionReason>
 - description: Recommendation Type Id for the recommendation.
   name: advisor_recommendation_type_id
-  types:
-  - <xref:str>
-- description: 'Associated Advisor Recommendation link, if HA is not
-
-    enabled on this resource.'
-  name: advisor_ha_recommendation_id
   types:
   - <xref:str>
 - description: Last RBAC assignment error, if any.
@@ -123,19 +111,50 @@ variables:
   types:
   - <xref:str>
   - <xref:azure.mgmt.resiliencemanagement.models.ProvisioningState>
+- description: 'The discriminator for the Drill Resource object hierarchy. Matches
+    the parent
+
+    Drill type. Required. Known values are: "Zonal" and "Regional".'
+  name: drill_type
+  types:
+  - <xref:str>
+  - <xref:azure.mgmt.resiliencemanagement.models.DrillType>
+- description: 'Normal fault eligibility for a drill resource. Currently populated
+    for
+
+    regional resources only. Omitted until evaluated. Eligibility does not indicate
+    inclusion or
+
+    readiness, and force inclusion does not change this value. Known values are: "Unknown",
+
+    "Eligible", and "Ineligible".'
+  name: fault_eligibility
+  types:
+  - <xref:str>
+  - <xref:azure.mgmt.resiliencemanagement.models.FaultEligibility>
+- description: 'Reason the resource is ineligible under normal fault inclusion
+
+    policy. Currently populated for regional resources only. Contains the single applicable
+
+    recovery-plan reason when Ineligible. Omitted when Eligible, Unknown, or not yet
+    evaluated.
+
+    Failed or incomplete recovery-plan reads do not establish non-inclusion. Binding
+    and permission
+
+    errors are reported separately in attentionReason and error fields. Known values
+    are:
+
+    "RecoveryPlanNotConfigured" and "ResourceNotIncludedInRecoveryPlan".'
+  name: fault_ineligible_reason
+  types:
+  - <xref:str>
+  - <xref:azure.mgmt.resiliencemanagement.models.FaultIneligibleReason>
 attributes:
 - uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.active_locations
   name: active_locations
   summary: Active location and zones of the Azure resource.
   signature: 'active_locations: list[str] | None'
-- uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.active_physical_zones
-  name: active_physical_zones
-  summary: Active Resource location and physical zones of Azure Resource.
-  signature: 'active_physical_zones: list[str] | None'
-- uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.advisor_ha_recommendation_id
-  name: advisor_ha_recommendation_id
-  summary: Associated Advisor Recommendation link, if HA is not enabled on this resource.
-  signature: 'advisor_ha_recommendation_id: str | None'
 - uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.advisor_recommendation_type_id
   name: advisor_recommendation_type_id
   summary: Recommendation Type Id for the recommendation.
@@ -144,6 +163,45 @@ attributes:
   name: attention_reason
   summary: Attention reason if the Status is 'NeedsAttention'.
   signature: 'attention_reason: _models.DrillResourceAttentionReason | None'
+- uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.drill_type
+  name: drill_type
+  summary: 'The discriminator for the Drill Resource object hierarchy. Matches the
+    parent Drill type.
+
+    Required. Known values are: "Zonal" and "Regional".'
+  signature: 'drill_type: str'
+- uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.fault_eligibility
+  name: fault_eligibility
+  summary: 'Normal fault eligibility for a drill resource. Currently populated for
+    regional resources only.
+
+    Omitted until evaluated. Eligibility does not indicate inclusion or readiness,
+    and force
+
+    inclusion does not change this value. Known values are: "Unknown", "Eligible",
+    and
+
+    "Ineligible".'
+  signature: 'fault_eligibility: str | _models.FaultEligibility | None'
+- uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.fault_ineligible_reason
+  name: fault_ineligible_reason
+  summary: 'Reason the resource is ineligible under normal fault inclusion policy.
+    Currently populated for
+
+    regional resources only. Contains the single applicable recovery-plan reason when
+    Ineligible.
+
+    Omitted when Eligible, Unknown, or not yet evaluated. Failed or incomplete recovery-plan
+    reads
+
+    do not establish non-inclusion. Binding and permission errors are reported separately
+    in
+
+    attentionReason and error fields. Known values are: "RecoveryPlanNotConfigured"
+    and
+
+    "ResourceNotIncludedInRecoveryPlan".'
+  signature: 'fault_ineligible_reason: str | _models.FaultIneligibleReason | None'
 - uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.fault_properties
   name: fault_properties
   summary: Fault Properties.
@@ -161,10 +219,6 @@ attributes:
 
     "Enable" and "Disable".'
   signature: 'force_inclusion_state: str | _models.ForceInclusionAndUpdate | None'
-- uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.ha_status
-  name: ha_status
-  summary: '"Enabled" and "NotEnabled".'
-  signature: 'ha_status: str | _models.HAStatus | None'
 - uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.inclusion_state
   name: inclusion_state
   summary: '"Excluded" and
@@ -193,10 +247,6 @@ attributes:
   name: recovery_locations
   summary: List of recovery locations and zones of the Azure resource.
   signature: 'recovery_locations: list[str] | None'
-- uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.recovery_physical_zones
-  name: recovery_physical_zones
-  summary: Recovery Resource location and physical zones of HA Azure Resource.
-  signature: 'recovery_physical_zones: list[str] | None'
 - uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.recovery_plan_exclusion_reason
   name: recovery_plan_exclusion_reason
   summary: 'Exclusion reason of the Drill resource in Recovery Plan. Known values
@@ -220,7 +270,9 @@ attributes:
   name: resource_protection_solution_type
   summary: '"None", "AzureNative",
 
-    "AzureSiteRecovery", "CrossZoneVMRecovery", and "CustomRunbook".'
+    "AzureSiteRecovery", "CrossZoneVMRecovery", "CustomRunbook", "AzureTemplate",
+
+    "AzureStorageAccount", "AzureServiceBus", "AzureNetAppFiles", and "AzureCosmosDB".'
   signature: 'resource_protection_solution_type: str | _models.ResourceProtectionSolutionType
     | None'
 - uid: azure.mgmt.resiliencemanagement.models.DrillResourceProperties.resource_type

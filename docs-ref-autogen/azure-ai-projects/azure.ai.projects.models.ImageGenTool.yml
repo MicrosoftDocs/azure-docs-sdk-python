@@ -17,13 +17,15 @@ variables:
   - <xref:azure.ai.projects.models.ToolType>
 - description: 'Is one of the following types: Literal["gpt-image-1"],
 
-    Literal["gpt-image-1-mini"], Literal["gpt-image-1.5"], Literal["gpt-image-2"],
+    Literal["gpt-image-1-mini"], Literal["gpt-image-2"], Literal["gpt-image-2-2026-04-21"],
 
-    Literal["gpt-image-2-2026-04-21"], Literal["gpt-image-2.5-sunburst"],
+    Literal["gpt-image-2.5-sunburst"], Literal["gpt-image-2.5-sunburst-2026-09-08"],
 
-    Literal["gpt-image-2.5-sunburst-2026-09-08"], Literal["gpt-image-2.5-flare"],
+    Literal["gpt-image-2.5-flare"], Literal["gpt-image-2.5-flare-2026-09-08"],
 
-    Literal["gpt-image-2.5-flare-2026-09-08"], str'
+    Literal["gpt-image-2.6-sunburst"], Literal["gpt-image-2.6-flare"], Literal["gpt-image-1.5"],
+
+    Literal["chatgpt-image-latest"], str'
   name: model
   types:
   - <xref:str>
@@ -33,6 +35,26 @@ variables:
   - <xref:str>
   - <xref:str>
   - <xref:str>
+  - <xref:str>
+  - <xref:str>
+  - <xref:str>
+  - <xref:str>
+  - <xref:str>
+  - <xref:str>
+- description: 'Computation spent planning the image, independently of rendering quality.
+
+    Overrides the outer response''s `reasoning.effort` for image generation. When
+    omitted,
+
+    inherits a supported outer reasoning effort or uses the image model''s configured
+    default. For
+
+    SVG output, controls the reference image, not the SVG author''s reasoning. Is
+    one of the
+
+    following types: Literal["low"], Literal["medium"], Literal["high"]'
+  name: complexity
+  types:
   - <xref:str>
   - <xref:str>
   - <xref:str>
@@ -85,16 +107,48 @@ variables:
   - <xref:str>
   - <xref:str>
   - <xref:str>
-- description: 'The output format of the generated image. One of `png`, `webp`, or
+- description: 'The output format of the generated image. One of `png`, `webp`,
 
-    `jpeg`. Default: `png`. Is one of the following types: Literal["png"], Literal["webp"],
+    `jpeg`, `gif`, or `svg`. Default: `png`. GIF and SVG output require a model that
 
-    Literal["jpeg"]'
+    supports the selected format. GIF output does not support partial image streaming
+
+    (`partial_images` greater than `0`), `input_image_mask`, or custom
+
+    `output_compression`. Responses lifecycle events can still be streamed for GIF
+    output. Is one
+
+    of the following types: Literal["png"], Literal["webp"], Literal["jpeg"], Literal["gif"],
+
+    Literal["svg"]'
   name: output_format
   types:
   - <xref:str>
   - <xref:str>
   - <xref:str>
+  - <xref:str>
+  - <xref:str>
+- description: 'Number of GIF frames. Requires `output_format` to be `gif`. Default:
+    9.'
+  name: frame_count
+  types:
+  - <xref:int>
+- description: 'Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+
+    `output_format` to be `gif`. Default: 200.'
+  name: frame_duration_ms
+  types:
+  - <xref:int>
+- description: 'SVG author model settings. Requires `output_format` to be `svg`. When
+    SVG model
+
+    selection is enabled, omitting this object uses the outer response model. Otherwise,
+    the
+
+    default SVG author is used and explicit model overrides are unavailable.'
+  name: svg
+  types:
+  - <xref:azure.ai.projects.models.SvgParam>
 - description: 'Compression level for the output image. Default: 100.'
   name: output_compression
   types:
@@ -309,11 +363,36 @@ attributes:
 
     Literal["opaque"], Literal["auto"]'
   signature: 'background: Literal[''transparent'', ''opaque'', ''auto''] | None'
+- uid: azure.ai.projects.models.ImageGenTool.complexity
+  name: complexity
+  summary: 'Computation spent planning the image, independently of rendering quality.
+    Overrides the outer
+
+    response''s `reasoning.effort` for image generation. When omitted, inherits a
+    supported outer
+
+    reasoning effort or uses the image model''s configured default. For SVG output,
+    controls the
+
+    reference image, not the SVG author''s reasoning. Is one of the following types:
+
+    Literal["low"], Literal["medium"], Literal["high"]'
+  signature: 'complexity: Literal[''low'', ''medium'', ''high''] | None'
 - uid: azure.ai.projects.models.ImageGenTool.description
   name: description
   summary: Deprecated. This property is deprecated and will be removed in a future
     version.
   signature: 'description: str | None'
+- uid: azure.ai.projects.models.ImageGenTool.frame_count
+  name: frame_count
+  signature: 'frame_count: int | None'
+- uid: azure.ai.projects.models.ImageGenTool.frame_duration_ms
+  name: frame_duration_ms
+  summary: 'Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+    `output_format` to be
+
+    `gif`. Default: 200.'
+  signature: 'frame_duration_ms: int | None'
 - uid: azure.ai.projects.models.ImageGenTool.input_fidelity
   name: input_fidelity
   summary: '"high" and "low".'
@@ -329,15 +408,21 @@ attributes:
   name: model
   summary: 'Literal["gpt-image-1"], Literal["gpt-image-1-mini"],
 
-    Literal["gpt-image-1.5"], Literal["gpt-image-2"], Literal["gpt-image-2-2026-04-21"],
+    Literal["gpt-image-2"], Literal["gpt-image-2-2026-04-21"],
 
     Literal["gpt-image-2.5-sunburst"], Literal["gpt-image-2.5-sunburst-2026-09-08"],
 
-    Literal["gpt-image-2.5-flare"], Literal["gpt-image-2.5-flare-2026-09-08"], str'
-  signature: 'model: Literal[''gpt-image-1''] | Literal[''gpt-image-1-mini''] | Literal[''gpt-image-1.5'']
-    | Literal[''gpt-image-2''] | Literal[''gpt-image-2-2026-04-21''] | Literal[''gpt-image-2.5-sunburst'']
-    | Literal[''gpt-image-2.5-sunburst-2026-09-08''] | Literal[''gpt-image-2.5-flare'']
-    | Literal[''gpt-image-2.5-flare-2026-09-08''] | str | None'
+    Literal["gpt-image-2.5-flare"], Literal["gpt-image-2.5-flare-2026-09-08"],
+
+    Literal["gpt-image-2.6-sunburst"], Literal["gpt-image-2.6-flare"],
+
+    Literal["gpt-image-1.5"], Literal["chatgpt-image-latest"], str'
+  signature: 'model: Literal[''gpt-image-1''] | Literal[''gpt-image-1-mini''] | Literal[''gpt-image-2'']
+    | Literal[''gpt-image-2-2026-04-21''] | Literal[''gpt-image-2.5-sunburst''] |
+    Literal[''gpt-image-2.5-sunburst-2026-09-08''] | Literal[''gpt-image-2.5-flare'']
+    | Literal[''gpt-image-2.5-flare-2026-09-08''] | Literal[''gpt-image-2.6-sunburst'']
+    | Literal[''gpt-image-2.6-flare''] | Literal[''gpt-image-1.5''] | Literal[''chatgpt-image-latest'']
+    | str | None'
 - uid: azure.ai.projects.models.ImageGenTool.moderation
   name: moderation
   summary: '`auto`. Is either a Literal["auto"] type
@@ -354,11 +439,22 @@ attributes:
   signature: 'output_compression: int | None'
 - uid: azure.ai.projects.models.ImageGenTool.output_format
   name: output_format
-  summary: 'The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-    Default:
+  summary: 'The output format of the generated image. One of `png`, `webp`, `jpeg`,
+    `gif`, or
 
-    `png`. Is one of the following types: Literal["png"], Literal["webp"], Literal["jpeg"]'
-  signature: 'output_format: Literal[''png'', ''webp'', ''jpeg''] | None'
+    `svg`. Default: `png`. GIF and SVG output require a model that supports the selected
+
+    format. GIF output does not support partial image streaming (`partial_images`
+    greater than
+
+    `0`), `input_image_mask`, or custom `output_compression`. Responses lifecycle
+    events can
+
+    still be streamed for GIF output. Is one of the following types: Literal["png"],
+
+    Literal["webp"], Literal["jpeg"], Literal["gif"], Literal["svg"]'
+  signature: 'output_format: Literal[''png'', ''webp'', ''jpeg'', ''gif'', ''svg'']
+    | None'
 - uid: azure.ai.projects.models.ImageGenTool.partial_images
   name: partial_images
   summary: Number of partial images to generate in streaming mode, from 0 (default
@@ -407,6 +503,16 @@ attributes:
     Literal["1024x1536"], Literal["1536x1024"], Literal["auto"], str'
   signature: 'size: Literal[''1024x1024''] | Literal[''1024x1536''] | Literal[''1536x1024'']
     | Literal[''auto''] | str | None'
+- uid: azure.ai.projects.models.ImageGenTool.svg
+  name: svg
+  summary: 'SVG author model settings. Requires `output_format` to be `svg`. When
+    SVG model selection
+
+    is enabled, omitting this object uses the outer response model. Otherwise, the
+    default SVG
+
+    author is used and explicit model overrides are unavailable.'
+  signature: 'svg: _models.SvgParam | None'
 - uid: azure.ai.projects.models.ImageGenTool.tool_configs
   name: tool_configs
   summary: Deprecated. This property is deprecated and will be removed in a future
