@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-paloaltonetworksngfw, paloaltonetworks
-ms.date: 12/15/2026
+ms.date: 12/23/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: paloaltonetworks
