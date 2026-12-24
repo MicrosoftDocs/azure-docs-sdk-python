@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-quota, quota
-ms.date: 12/18/2026
+ms.date: 12/24/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: quota
