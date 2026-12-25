@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-deviceregistrysoftwareupdate, deviceregistry
-ms.date: 12/18/2026
+ms.date: 12/25/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: deviceregistry
