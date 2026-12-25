@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-windows365serviceconnector, windows365
-ms.date: 12/17/2026
+ms.date: 12/25/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: windows365
