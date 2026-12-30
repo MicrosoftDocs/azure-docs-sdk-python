@@ -1,7 +1,7 @@
 ---
 title: Azure Arc Data SDK for Python
 description: Reference for Azure Arc Data SDK for Python
-ms.date: 12/29/2026
+ms.date: 12/30/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: arcdata
