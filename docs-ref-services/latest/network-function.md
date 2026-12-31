@@ -1,7 +1,7 @@
 ---
 title: Azure Network Function SDK for Python
 description: Reference for Azure Network Function SDK for Python
-ms.date: 12/30/2026
+ms.date: 12/31/2026
 ms.topic: reference
 ms.devlang: python
 ms.service: networkfunction
