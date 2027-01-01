@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-containerinstance, containerinstance
-ms.date: 06/02/2026
+ms.date: 01/01/2027
 ms.topic: reference
 ms.devlang: python
 ms.service: containerinstance
