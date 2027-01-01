@@ -1,12 +1,12 @@
 ---
 title: Azure Mixed Reality SDK for Python
 description: Reference for Azure Mixed Reality SDK for Python
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ms.topic: reference
 ms.devlang: python
 ms.service: mixedreality
-manager: dgriff
 keywords: Azure, Python, SDK, API, Mixed Reality
+manager: dgriff
 ---
 # Azure Mixed Reality Resource Management libraries for Python
 

@@ -1,7 +1,7 @@
 ---
 title: Azure Auto Suggest SDK for Python
 description: Reference for Azure Auto Suggest SDK for Python
-ms.date: 12/31/2026
+ms.date: 01/01/2027
 ms.topic: reference
 ms.devlang: python
 ms.service: autosuggest
