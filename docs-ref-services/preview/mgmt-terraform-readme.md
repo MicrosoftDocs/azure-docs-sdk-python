@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-terraform, terraform
-ms.date: 08/28/2026
+ms.date: 01/01/2027
 ms.topic: reference
 ms.devlang: python
 ms.service: terraform
