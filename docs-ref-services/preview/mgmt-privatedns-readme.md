@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-privatedns, network
-ms.date: 11/14/2026
+ms.date: 01/01/2027
 ms.topic: reference
 ms.devlang: python
 ms.service: network
