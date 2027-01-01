@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-costmanagementpriceestimation, costmanagement
-ms.date: 12/21/2026
+ms.date: 01/01/2027
 ms.topic: reference
 ms.devlang: python
 ms.service: costmanagement
