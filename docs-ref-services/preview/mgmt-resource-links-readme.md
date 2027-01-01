@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-resource-links, resources
-ms.date: 02/05/2026
+ms.date: 01/01/2027
 ms.topic: reference
 ms.devlang: python
 ms.service: resources
