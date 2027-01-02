@@ -1,7 +1,7 @@
 ---
 title: 
 keywords: Azure, python, SDK, API, azure-mgmt-healthcareapis, healthcareapis
-ms.date: 06/04/2026
+ms.date: 01/02/2027
 ms.topic: reference
 ms.devlang: python
 ms.service: healthcareapis
